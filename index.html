@@ -191,6 +191,7 @@ button:disabled { cursor: default; }
 .round--large .icon { --icon: 20px; }
 .round--outline { width: 30px; height: 30px; border-color: var(--color-ink); }
 .round--outline .icon { --icon: 15px; }
+.round--add { background: var(--color-lime); }
 
 /* Square button with round corners: sort, filter */
 .square {
@@ -673,17 +674,22 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .form--media .form__actions .pill { padding: 0 23px; font-size: 14.4px; }
 .form--bookmark .form__body { padding-top: 19px; padding-bottom: 11.5px; }
 .form--bookmark .field-label { margin-top: 17px; }
-.form--bookmark .check { height: 40px; font-size: 14.6px; }
-.collections { margin-top: 4px; }
-.collection { display: flex; align-items: center; }
-.collection .check { flex: 1; min-width: 0; }
-.collection button { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; width: 64px; height: 40px; margin-right: -4px; color: var(--color-ink-note); }
-.collection .icon { --icon: 18px; }
-.collection small { font-size: 14.5px; }
-.collection__item { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding-left: 28px; font-size: 14.6px; text-align: left; }
-.collection__item .icon { --icon: 17px; color: var(--color-ink-note); }
+.form--bookmark .check { min-height: 40px; padding: 8px 0; font-size: 14.6px; line-height: 24px; }
+.form--bookmark .check span { min-width: 0; overflow-wrap: anywhere; }
+.collection-checks { margin-top: 4px; }
 .link-button { display: block; margin-top: 3px; text-align: left; color: var(--color-green); font-size: 14.2px; font-weight: 600; line-height: 26px; }
 .form--bookmark .form__actions { padding: 18px var(--panel-pad); }
+/* Bookmarks: collections and what they hold */
+.collections { padding: 6px 0; }
+.collections__row { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 12px 22.5px 12px 19.5px; font-size: 16px; font-weight: 600; line-height: 24px; text-align: left; }
+.collections__row .icon { --icon: 21px; flex: none; margin-right: 7.5px; color: var(--color-ink-note); }
+.collections__row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.collections__row small { flex: none; margin-left: 12px; color: var(--color-ink-note); font-size: 15px; font-weight: 400; }
+.collections__item { padding-left: 50px; font-weight: 400; }
+.collections__item .icon { --icon: 16px; margin-right: 6.5px; color: var(--color-ink); }
+.collections__note { padding: 12px 24px 12px 48px; color: var(--color-ink-muted); font-size: 14px; line-height: 24px; }
+.view[data-view="bookmarks"] .view__head { position: relative; }
+.view[data-view="bookmarks"] .round--add { position: absolute; right: var(--panel-pad); bottom: 20px; }
 .form--version .form__body { padding-top: 16px; padding-bottom: 17px; }
 .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 150px; padding-bottom: 2px; border: 1px dashed #a9aaa2; border-radius: 16px; background: var(--color-raised); font-weight: 600; text-align: center; }
 .dropzone .icon { --icon: 28px; margin-bottom: 7px; color: #646860; stroke-width: 1.9; }
@@ -854,6 +860,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   .viewer[data-page="stop"][data-panel="open"] { --view-cut: 530; }
   .viewer[data-panel="open"][data-view="share"] { --view-cut: 247 !important; }
   .viewer[data-panel="open"][data-view="add-media"] { --view-cut: 468 !important; }
+  .viewer[data-panel="open"][data-view="bookmarks"] { --view-cut: 350 !important; }
   .viewer[data-panel="open"][data-view="save-bookmark"] { --view-cut: 555 !important; }
   .viewer[data-panel="open"][data-view="add-version"] { --view-cut: 579 !important; }
   .viewer[data-panel="open"][data-view="new-annotation"] { --view-cut: 740 !important; }
@@ -877,7 +884,10 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   .controls .control-group, .control--fullscreen { display: none; }
   .control .icon { --icon: 22px; }
   .panel > .control--add { position: absolute; z-index: 1; right: 14px; top: 10px; width: 56px; height: 56px; }   /* at the end of the title row */
-  .control--add .icon { --icon: 26px; }
+  .control--add .icon, .panel .round--add .icon:nth-child(n) { --icon: 26px; }
+  /* Media and Bookmarks have the same + in the same place */
+  .panel .round--add:nth-child(n) { position: absolute; z-index: 1; right: 14px; top: 10px; bottom: auto; width: 56px; height: 56px; border-color: var(--color-ink); box-shadow: var(--shadow-control); }
+  .view[data-view="bookmarks"] .view__head:nth-child(n) { position: static; padding-right: 80px; }
   .controls .control--locate { bottom: 40px; }
   .controls .compass { top: 14px; background: #fff; }
   .stage-back { border-radius: 50%; background: var(--color-surface); position: absolute; left: 14px; top: 14px; }
@@ -1020,7 +1030,8 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   .form--bookmark .form__body { padding-top: 15.5px; padding-bottom: 11px; }
   .view__title .icon:nth-child(n) { --icon: 19px; margin: 0 2px 0 -1px; }
   .form--bookmark .field-label { margin-top: 15px; font-size: 14px; }
-  .collections { margin-top: 6px; }
+  .collection-checks { margin-top: 6px; }
+  .collections { padding: 0 0 8px; }
   .form--bookmark .form__actions, .form--version .form__actions { padding: 12.5px 20px 15.5px; }
   .form--bookmark .pill, .form--version .pill { padding: 0 19.5px; }
   .form--bookmark .pill--lime { padding: 0 21px; }
@@ -1232,7 +1243,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 
       <div class="tiles">
         <button type="button" class="tile" data-action="like" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg><span>Like <span data-text="like-count"></span></span></button>
-        <button type="button" class="tile" data-open="save-bookmark"><svg class="icon"><use href="#i-bookmark"/></svg>Bookmark</button>
+        <button type="button" class="tile" data-open="bookmarks"><svg class="icon"><use href="#i-bookmark"/></svg>Bookmark</button>
         <button type="button" class="tile" data-menu-button="share" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-share-2"/></svg>Share</button>
         <button type="button" class="tile" data-menu-button="settings" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
       </div>
@@ -1275,7 +1286,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
           <button type="button" class="view__back phone-only" data-tab-button="annotations" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
           <h2 class="phone-only">Media</h2>
           <div class="tab-head__tools">
-            <button type="button" class="round round--outline" data-open="add-media" aria-label="Add media"><svg class="icon"><use href="#i-plus"/></svg></button>
+            <button type="button" class="round round--outline round--add" data-open="add-media" aria-label="Add media"><svg class="icon"><use href="#i-plus"/></svg></button>
           </div>
         </header>
         <div class="toolbar">
@@ -1374,11 +1385,25 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
       </form>
     </section>
 
-    <!-- Save a bookmark; the collections open here too -->
-    <section class="view" data-view="save-bookmark">
+    <!-- Bookmarks: the collections, each opens to its bookmarks -->
+    <section class="view" data-view="bookmarks">
       <header class="view__head view__head--ruled view__head--back">
         <div class="view__bar">
           <button type="button" class="back-link" data-action="close-view"><svg class="icon"><use href="#i-arrow-left"/></svg><span data-text="stop-name"></span></button>
+          <button type="button" class="round round--shade" data-action="close-view" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+        </div>
+        <button type="button" class="view__back phone-only" data-action="close-view" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+        <h2 class="view__title">Bookmarks</h2>
+        <button type="button" class="round round--outline round--add" data-open="save-bookmark" aria-label="Save a bookmark"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </header>
+      <div class="view__scroll collections" id="collection-list"></div>
+    </section>
+
+    <!-- Save a bookmark: + in Bookmarks -->
+    <section class="view" data-view="save-bookmark">
+      <header class="view__head view__head--ruled view__head--back">
+        <div class="view__bar">
+          <button type="button" class="back-link" data-action="close-view"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Bookmarks</span></button>
           <button type="button" class="round round--shade" data-action="close-view" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
         <button type="button" class="view__back phone-only" data-action="close-view" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
@@ -1388,7 +1413,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
         <div class="form__body">
           <input class="field" type="text" id="bookmark-name" value="Bookmark 1" aria-label="Bookmark name">
           <p class="field-label">Collections</p>
-          <div class="collections" id="collection-list"></div>
+          <div class="collection-checks" id="collection-checks"></div>
           <button type="button" class="link-button" data-action="new-collection">+ New collection</button>
         </div>
         <footer class="form__actions">
@@ -1993,17 +2018,33 @@ function renderMedia() {
       </li>`).join("")}</ul>`;
 }
 
-// The collections of Save a bookmark: tick one to save there, open it to see its bookmarks
+// Bookmarks lists the collections; Save a bookmark has the same ones as check boxes
 function renderCollections() {
-  const on = checkedCollections();
   $("#collection-list").innerHTML = COLLECTIONS.map((c, i) => `
-    <div class="collection">
-      <label class="check"><input type="checkbox" value="${escape(c.name)}"${on.includes(c.name) ? " checked" : ""}> ${escape(c.name)}</label>
-      <button type="button" aria-label="Open ${escape(c.name)}" ${c.saved.length ? `data-collection="${i}" aria-expanded="${!!c.open}"` : 'data-todo="list the bookmarks of this collection"'}><small>${c.count}</small>${icon(c.open ? "chevron-down" : "chevron-right")}</button>
-    </div>
-    ${c.open ? c.saved.map((b, j) => `<button type="button" class="collection__item" data-bookmark="${i} ${j}">${icon("bookmark")}<span>${escape(b.name)}</span></button>`).join("") : ""}`).join("");
+    <button type="button" class="collections__row" data-collection="${i}" aria-expanded="${!!c.open}">${icon(c.open ? "chevron-down" : "chevron-right")}<span>${escape(c.name)}</span><small>${c.count}</small></button>
+    ${c.open ? c.saved.map((b, j) => `<button type="button" class="collections__row collections__item" data-bookmark="${i} ${j}">${icon("bookmark")}<span>${escape(b.name)}</span></button>`).join("") + unlisted(c) : ""}`).join("");
 }
-const checkedCollections = () => $$("#collection-list input:checked").map((box) => box.value);
+// The bookmarks that the app already holds were never seen, so an open collection only says how many there are
+function unlisted({ count, saved }) {
+  const older = count - saved.length;
+  if (count && !older) return "";
+  const kind = saved.length ? "more" : older === 1 ? "bookmark" : "bookmarks";
+  return `<p class="collections__note">${count ? `${older} ${kind} in the app, not listed here` : "No bookmarks in this collection yet"}</p>`;
+}
+function renderChecks(on = checkedCollections()) {
+  $("#collection-checks").innerHTML = COLLECTIONS.map((c) => `<label class="check"><input type="checkbox" value="${escape(c.name)}"${on.includes(c.name) ? " checked" : ""}> <span>${escape(c.name)}</span></label>`).join("");
+}
+const checkedCollections = () => $$("#collection-checks input:checked").map((box) => box.value);
+
+// The form starts empty; a new collection stays only when the bookmark is saved
+function startBookmark() {
+  COLLECTIONS.splice(0, COLLECTIONS.length, ...COLLECTIONS.filter((c) => !c.isNew));
+  let number = 1;
+  while (COLLECTIONS.at(-1).saved.some((b) => b.name === `Bookmark ${number}`)) number += 1;
+  $("#bookmark-name").value = `Bookmark ${number}`;
+  renderChecks([]);
+  renderCollections();
+}
 
 function renderDraft() {
   $("#note-tag-list").innerHTML = tags(draft.tags);
@@ -2408,11 +2449,13 @@ function focusView() {
 function openView(view, from) {
   if (state.view === "stop" && !state.placing) opener = from || document.activeElement;
   if (view === "new-annotation") { Object.assign(draft, { tags: [], references: [] }); renderDraft(); }
+  if (["bookmarks", "save-bookmark"].includes(view)) startBookmark();
   update({ view, panel: "open", menu: null });
   focusView();
 }
 
 function closeView(panel = state.panel) {
+  if (state.view === "save-bookmark") return openView("bookmarks");   // the form belongs to the list
   $$("form:not([data-form=comment])", viewer).forEach((form) => form.reset());
   checkAnnotation();
   update({ view: "stop", placed: null, menu: null, panel });
@@ -2517,9 +2560,8 @@ const actions = {
   "new-collection"() {                         // the app's own way to name one was never seen, so it gets the next number
     let number = 1;
     while (COLLECTIONS.some((c) => c.name === `Collection ${number}`)) number += 1;
-    COLLECTIONS.splice(-1, 0, { name: `Collection ${number}`, count: 0, saved: [] });
-    renderCollections();
-    $$("#collection-list input").at(-2).checked = true;
+    COLLECTIONS.splice(-1, 0, { name: `Collection ${number}`, count: 0, saved: [], isNew: true });
+    renderChecks([...checkedCollections(), `Collection ${number}`]);
   },
   "choose-file"() { $("#media-file").click(); },
   "take-photo"() { $("#media-photo").click(); },
@@ -2593,9 +2635,12 @@ function saveBookmark() {
   const rest = resting();
   const view = rest.w ? { zoom: camera.zoom, x: (rest.width / 2 - rest.left - camera.x) / rest.w / camera.zoom, y: (rest.height / 2 - rest.top - camera.y) / rest.h / camera.zoom } : null;
   COLLECTIONS.filter((c, i) => chosen.includes(c.name) || i === COLLECTIONS.length - 1).forEach((c) => { c.saved.push({ name, view, to: location.hash }); c.count += 1; });
-  $$("#collection-list input").forEach((box) => { box.checked = false; });
-  closeView();
-  renderCollections();
+  COLLECTIONS.forEach((c) => { delete c.isNew; });
+  // Back in the list, the collection that holds it is open
+  const index = COLLECTIONS.findIndex((c, i) => chosen.includes(c.name) || i === COLLECTIONS.length - 1);
+  COLLECTIONS[index].open = true;
+  openView("bookmarks");
+  $(`[data-bookmark="${index} ${COLLECTIONS[index].saved.length - 1}"]`).scrollIntoView?.({ block: "nearest" });
 }
 function openBookmark([collection, item]) {
   const { to, view } = COLLECTIONS[collection].saved[item];
@@ -2737,7 +2782,8 @@ document.addEventListener("click", (event) => {
   if ((node = hit("[data-collection]"))) {
     const collection = COLLECTIONS[node.dataset.collection];
     collection.open = !collection.open;
-    return renderCollections();
+    renderCollections();
+    return $(`[data-collection="${node.dataset.collection}"]`).focus({ preventScroll: true });
   }
   if ((node = hit("[data-bookmark]"))) return openBookmark(node.dataset.bookmark.split(" "));
   if ((node = hit("[data-tab-button]"))) return update({ tab: node.dataset.tabButton, view: "stop", panel: "open" });
