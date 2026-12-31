@@ -887,11 +887,9 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   .viewer[data-panel="open"][data-tab="media"] .control--add { display: none !important; }
   .viewer[data-back="off"] .stage-back { display: none !important; }
   .info-line, .shortcuts, .menu { display: none; }
-  .map-scale, .viewer[data-page="location"] .map-scale { left: 14px; bottom: 53px; padding: 5px 9.9px 5.8px; border-radius: 12px; background: rgba(254, 253, 249, .9); box-shadow: none; font-size: 12px; line-height: 16px; }
-  .map-scale::after { height: 6.7px; margin-top: 3.5px; border-width: 0 2px 2px; }
-  .degree-scale { position: absolute; left: 14px; bottom: 36.5px; width: calc(var(--picture-width) * var(--part, .2090)); overflow: visible; pointer-events: none; }
-  .viewer[data-mode="placing"] .degree-scale { bottom: 12.5px; }
-  .scene:not([data-tall]) .degree-scale { display: none !important; }
+  /* White with a dark edge like the place names; its lower end is level with My location */
+  .map-scale, .viewer[data-page="location"] .map-scale { left: 14px; bottom: 40px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font-size: 12px; line-height: 16px; text-shadow: 0 0 1px rgb(28, 22, 16), 0 0 2px rgb(28, 22, 16), 0 0 3px rgb(28, 22, 16), 0 1px 3px rgba(28, 22, 16, .8); pointer-events: none; }
+  .map-scale::after { height: 6.7px; margin-top: 3.5px; border-color: #fff; border-width: 0 2px 2px; filter: drop-shadow(0 0 .8px rgb(28, 22, 16)) drop-shadow(0 0 .8px rgb(28, 22, 16)) drop-shadow(0 0 1px rgb(28, 22, 16)); }
   .marker { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; }
   .viewer[data-page="location"] .marker { width: 18.4px; height: 18.4px; margin: -9.2px 0 0 -9.2px; }
   .place { position: absolute; left: var(--at-x); top: var(--at-y); color: #fff; font-size: 11.9px; font-weight: 500; line-height: 16px; margin-top: -8px; white-space: nowrap; text-shadow: 0 0 3px rgba(28, 22, 16, .95), 0 1px 3px rgba(28, 22, 16, .7); }
@@ -1466,10 +1464,6 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
       </div>
 
       <div class="map-scale only-map"></div>
-      <svg class="degree-scale phone-only only-stop" viewBox="0 0 86 73" aria-hidden="true">
-        <g fill="none" stroke-linecap="square"><path d="M50.6 2.6h3.7v50.3H4v-3.7" stroke="#111612" stroke-width="4.4"/><path d="M50.6 2.6h3.7v50.3H4v-3.7" stroke="#fff" stroke-width="2.2"/></g>
-        <g font-family="IBM Plex Mono" font-weight="700" font-size="12" fill="#fff" stroke="#111612" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"><text x="59.3" y="31.8">10°</text><text x="29.2" y="68" text-anchor="middle">10°</text></g>
-      </svg>
 
       <div class="controls">
         <button type="button" class="control control--add wide-only" data-menu-button="add" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg class="icon"><use href="#i-plus"/></svg></button>
@@ -1782,7 +1776,7 @@ const marker = (m) => m.to
   ? `<a class="marker marker--private" href="${m.to}" aria-label="${escape(m.name)}" style="${position(m)}"></a>`
   : `<span class="marker${m.private ? " marker--private" : ""}" style="${position(m)}"></span>`;
 
-// The scales follow the zoom: the bar gets the round number that keeps its length readable
+// The scale follows the zoom: the bar gets the round number that keeps its length readable
 const roundUp = (n) => { const ten = 10 ** Math.floor(Math.log10(n)); return ten * [1, 2, 5, 10].find((step) => step * ten >= n * .9999); };
 function setScale(next) { scale = next || null; renderScales(); }
 function renderScales() {
@@ -1794,9 +1788,6 @@ function renderScales() {
     node.textContent = unit === "km" && length < 1 ? `${Math.round(length * 1000)} m` : `${length} ${unit}`;
     node.style.setProperty("--part", scale[1] * camera.zoom * length / start);
   }
-  const degrees = roundUp(8 / camera.zoom);
-  $$(".degree-scale text").forEach((text) => { text.textContent = `${degrees}°`; });
-  $(".degree-scale").style.setProperty("--part", .2090 * camera.zoom * degrees / 10);
 }
 
 function renderMap() {
