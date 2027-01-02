@@ -1,0 +1,134 @@
+// New behaviour with touch, mouse, wheel and keyboard. jsdom has no layout, so the sizes come from the page's own style rules, computed here.
+import {open} from './layout.mjs';
+let ok=0,bad=0;const t=(n,c)=>{c?ok++:(bad++,console.log('FAIL',n))};
+const AH='#/stop/al-ahsa-saudi-arabia/al-ahsa-saudi-arabia',RUS='#/stop/kfupm-jabal/rus-formation',CPG='#/stop/reference-location/cpg-bridge',REF='#/map/reference-location',AHM='#/map/al-ahsa-saudi-arabia';
+const near=(a,b,e=.6)=>Math.abs(a-b)<=e, wait=(ms=5)=>new Promise(r=>setTimeout(r,ms));
+const O=n=>`[data-open="${n}"]`,M=n=>`[data-menu-button="${n}"]`,vis=(p,s)=>[...p.d.querySelectorAll(s)].some(x=>!x.closest('[hidden]'));
+const head=p=>[...p.d.querySelectorAll('.panel .view__head,.panel .tab-head')].find(e=>!e.closest('[hidden]')&&!(e.matches('.view__head')&&p.st().tab!=='annotations'&&p.st().view==='stop'&&p.st().panel==='open'));
+let p;const only=process.argv[2];const part=async(n,f)=>{if(!only||only===n)await f()};
+
+await part('sheet',async()=>{
+ // map: starts between, swipes to both ends
+ p=await open('#/map',true);t('map starts as approved',p.L().panel===136&&p.st().panel==='peek');
+ p.swipe(head(p),60);t('map: down hides',p.st().panel==='closed'&&p.L().panel===76);p.swipe(head(p),-60);t('map: up from hidden',p.st().panel!=='closed');p.swipe(head(p),-160);t('map: up opens',p.st().panel==='open');
+ p.swipe(head(p),25,{ms:60});t('map: quick short swipe down',p.st().panel!=='open');
+ p=await open('#/map',true);await p.click('.sheet-handle');t('map: tap opens',p.st().panel==='open');await p.click('.sheet-handle');t('map: tap hides',p.st().panel==='closed');
+ p=await open('#/map',true);p.swipe(p.$('.location-row'),-60);t('map: pushing the list up opens',p.st().panel==='open'&&p.w.location.hash==='#/map');
+ for(const h of [REF,AHM]){p=await open(h,true);t('location starts open',p.st().panel==='open');
+  p.swipe(head(p),120,{lift:false});t('follows the finger',near(p.L().panel,379-120));t('stage grows with it',near(p.L().H,719-(379-120)+24));p.tick(200);p.fire(p.$('.panel'),'touchend',{touches:[]});t('location hides',p.st().panel==='closed'&&p.L().panel===76&&!p.$('.panel').style.height);
+  p.swipe(head(p),-24,{ms:70});t('location: quick swipe up',p.st().panel==='open');p.swipe(p.$('.sheet-handle'),24,{ms:70});t('location: quick swipe down on the handle',p.st().panel==='closed');
+  await p.click('.sheet-handle');t('location: tap',p.st().panel==='open');p.swipe(head(p),14,{ms:900});t('small slow move goes back',p.st().panel==='open');p.swipe(head(p),8,{dx:90});t('sideways is ignored',p.st().panel==='open');
+  t('page does not scroll with the sheet',p.swipe(head(p),200)===true)}
+ // one single move, as a slow phone reports it
+ p=await open(REF,true);p.swipe(head(p),16,{ms:120,steps:1});t('one quick move hides',p.st().panel==='closed');p.swipe(head(p),-16,{ms:250,steps:1});t('one quick move opens',p.st().panel==='open');p.swipe(head(p),16,{ms:900,steps:1});t('one slow short move goes back',p.st().panel==='open');
+ // long list
+ p=await open(AHM,true);const list=p.$('.view[data-view=location] .view__scroll');list.dataset.scrolls=1;Object.defineProperties(list,{scrollHeight:{value:600},clientHeight:{value:250},scrollTop:{value:40,writable:true}});
+ t('list scrolls up',!p.swipe(p.$('.stop-row'),-80)&&p.st().panel==='open');t('list scrolls down',!p.swipe(p.$('.stop-row'),80)&&p.st().panel==='open');list.scrollTop=0;t('at its top the list pulls the sheet',p.swipe(p.$('.stop-row'),120)&&p.st().panel==='closed');
+ // the stop and everything that opens as a sheet
+ p=await open(RUS,true);t('stop starts hidden',p.st().panel==='closed');p.swipe(head(p),-150);t('stop: up',p.st().panel==='open');p.swipe(p.$('.tiles .tile'),160);t('stop: pulled at its buttons',p.st().panel==='closed'&&p.st().view==='stop');
+ for(const tab of ['comments','media']){p.swipe(head(p),-150);await p.click(`[role=tab][data-tab-button=${tab}]`);p.swipe(head(p),200);t(tab+' hides',p.st().panel==='closed');p.swipe(head(p),-200);t(tab+' comes back',p.st().panel==='open'&&p.st().tab===tab);await p.click(`.tab-head--${tab} .view__back`);p.swipe(head(p),200)}
+ const openers={settings:[M('settings')],share:[M('share')],markers:[M('markers')],'stop-info':[O('stop-info')],bookmarks:[O('bookmarks')],'save-bookmark':[O('bookmarks'),O('save-bookmark')],add:['.control--add'],'add-media':['.control--add','.sheet-menu '+O('add-media')],'add-version':['.control--add','.sheet-menu '+O('add-version')],'new-annotation':['.control--add','.sheet-menu [data-action=start-placing]','.picture','[data-action=finish-placing]']};
+ for(const [v,steps] of Object.entries(openers)){p=await open(AH,true);if(!/add|new/.test(v))p.swipe(head(p),-150);for(const s of steps)await p.click(s);t(v+' open',p.st().view===v&&p.st().panel==='open');
+  const form=['new-annotation','add-media','add-version','save-bookmark'].includes(v);if(v==='new-annotation')p.type('#note-title','Kept title');
+  p.swipe(head(p),30,{ms:80});t(v+' short swipe hides',p.st().panel==='closed'&&p.st().view===(form?v:'stop'));
+  if(form){p.swipe(head(p),-30,{ms:80});t(v+' comes back',p.st().panel==='open'&&p.st().view===v)}if(v==='new-annotation')t('typed text kept',p.$('#note-title').value==='Kept title');
+  if(form){p.tap(p.$('.picture'),200,60);t(v+' tap on the picture hides, keeps the form',p.st().panel==='closed'&&p.st().view===v);await p.click('.sheet-handle');t(v+' tap on the handle',p.st().panel==='open')}
+  t('no errors '+v,!p.errs.length)}
+ // keyboard and mouse
+ p=await open(AH,true);p.key('ArrowUp',p.$('.sheet-handle'));t('arrow up',p.st().panel==='open');p.key('ArrowDown',p.$('.sheet-handle'));t('arrow down',p.st().panel==='closed');
+ const md=(e,y,ty)=>p.pt(e,ty,9,200,y,{pointerType:'mouse'});md(p.$('.sheet-handle'),700,'pointerdown');p.tick(50);md(p.d.body,600,'pointermove');p.tick(20);md(p.d.body,500,'pointermove');t('mouse: follows',near(p.L().panel,276));md(p.d.body,500,'pointerup');await p.click('.sheet-handle');t('mouse: opens, its click does not close it',p.st().panel==='open');await wait();await p.click('.sheet-handle');t('then a click hides',p.st().panel==='closed');
+ // with movement
+ p=await open(AH,true,{calm:false});await p.click('.sheet-handle');await wait(60);const mid=p.L().panel;await wait(320);t('glides open',mid>76&&mid<430&&p.L().panel===430&&!p.$('.panel').style.height&&!p.$('.viewer').style.getPropertyValue('--view-cut'));
+ p.swipe(head(p),200);const mid2=p.L().panel;await wait(320);t('glides on from the finger',near(mid2,230,2)&&p.L().panel===76);t('no errors',!p.errs.length);
+});
+
+await part('move',async()=>{
+ for(const [h,ph,size] of [['#/map',true],[REF,true],[AHM,true],[AH,true],[CPG,true],[RUS,true],['#/map',false],[AHM,false],[AH,false],[CPG,false],[RUS,false],[CPG,false,[1080-100,1700]]]){const n=h+(ph?' phone':' wide');
+  p=await open(h,ph,size?{size}:{});const pic=p.$('.picture'),l=p.L(),W0=size?size[0]:1979,X=(ph?0:W0-l.W)+l.W/2,Y=l.H/2,ox=ph?0:W0-l.W;
+  t(n+' rests',p.cam().z===1&&p.cam().x===0&&!p.$('.scene').hasAttribute('data-moved')&&p.covers());
+  const a=p.at(l.W*.3,l.H*.4);let e=p.fire(pic,'wheel',{deltaY:-200,deltaMode:0,clientX:ox+l.W*.3,clientY:l.H*.4});const b=p.at(l.W*.3,l.H*.4);t(n+' wheel zooms at the pointer',p.cam().z>1.2&&e.defaultPrevented&&near(a[0],b[0],1e-6)&&near(a[1],b[1],1e-6));
+  const c0=p.cam();p.drag(pic,X,Y,40,-30);const c1=p.cam();t(n+' drag',near(c1.x-c0.x,35,6)&&near(c1.y-c0.y,-26,5));
+  p.drag(pic,X,Y,5000,5000);t(n+' left top edge',p.covers());p.drag(pic,X,Y,-9000,-9000);t(n+' right bottom edge',p.covers());
+  for(let i=0;i<30;i++)p.fire(pic,'wheel',{deltaY:-240,deltaMode:0,clientX:X,clientY:Y});t(n+' most',p.cam().z===8);for(let i=0;i<40;i++)p.fire(pic,'wheel',{deltaY:240,deltaMode:0,clientX:X,clientY:Y});t(n+' least covers',p.cam().z<=1&&p.covers());
+  // pinch
+  p=await open(h,ph,size?{size}:{});const q=p.$('.picture');const f0=p.at(200-0,250);p.pt(q,'pointerdown',1,ox+150,250);p.pt(q,'pointerdown',2,ox+250,250);p.tick(16);p.pt(q,'pointermove',1,ox+100,250);p.tick(16);p.pt(q,'pointermove',2,ox+300,250);const f1=p.at(200,250);t(n+' pinch 2x around the fingers',near(p.cam().z,2,.01)&&near(f0[0],f1[0],.002)&&near(f0[1],f1[1],.002));
+  p.pt(q,'pointerup',2,ox+300,250);const k=p.cam();p.tick(16);p.pt(q,'pointermove',1,ox+120,260);t(n+' one finger goes on without a jump',near(p.cam().x-k.x,20)&&near(p.cam().y-k.y,10));p.pt(q,'pointerup',1,ox+120,260);t(n+' no errors',!p.errs.length)}
+ // taps and drags
+ p=await open('#/map',true);let m=p.$('a.marker');p.pt(m,'pointerdown',1,370,250);p.tick(30);p.pt(m,'pointermove',1,340,240);p.tick(30);p.pt(m,'pointerup',1,340,240);let e=new p.w.MouseEvent('click',{bubbles:true,cancelable:true});m.dispatchEvent(e);t('drag on a marker is no tap',e.defaultPrevented);await wait(60);e=p.tap(m,370,250);t('tap on it is',!e.defaultPrevented);
+ p.pt(m,'pointerdown',1,370,250);p.tick(20);p.pt(m,'pointermove',1,374,253);p.pt(m,'pointerup',1,374,253);e=new p.w.MouseEvent('click',{bubbles:true,cancelable:true});m.dispatchEvent(e);t('trembling finger still taps',!e.defaultPrevented);
+ // + and -, keys, north, scales
+ p=await open(AHM,false);await p.click('[data-action=zoom-in]');t('+ zooms',near(p.cam().z,1.5,.001)&&p.covers());t('scale follows',p.$('.map-scale').textContent==='1 km'&&near(+p.$('.map-scale').style.getPropertyValue('--part'),.087*1.5,1e-6));await p.click('[data-action=zoom-in]');t('scale label changes',p.$('.map-scale').textContent==='500 m'&&near(+p.$('.map-scale').style.getPropertyValue('--part'),.087*2.25/2,1e-6));await p.click('[data-action=zoom-out]');await p.click('[data-action=zoom-out]');t('− back',near(p.cam().z,1,.001));p.key('+',p.d.body);t('key +',near(p.cam().z,1.5,.001));p.key('-',p.d.body);t('key -',near(p.cam().z,1,.001));
+ for(const [h,ph,size] of [[AH,true],[AH,false]]){p=await open(h,ph);p.fire(p.$('.picture'),'wheel',{deltaY:-240,deltaMode:0,clientX:300,clientY:200});p.fire(p.$('.picture'),'wheel',{deltaY:-240,deltaMode:0,clientX:300,clientY:200});p.drag(p.$('.picture'),300,200,60,40);t('moved',p.$('.scene').hasAttribute('data-moved'));t('no degree scale',!p.$('.degree-scale')&&!p.$('.scene').textContent.includes('10°'));await wait(60);await p.click('[data-action=north]');if(process.env.DBG)console.log(p.cam(),p.L());t('north returns',p.cam().z===1&&p.cam().x===0&&p.cam().y===0&&!p.$('.scene').hasAttribute('data-moved'))}
+ // glide and run on
+ p=await open(RUS,false,{calm:false});await p.click('[data-action=zoom-in]');await wait(50);const z=p.cam().z;await wait(320);t('+ glides',z>1&&z<1.5&&near(p.cam().z,1.5,.001)&&!p.$('.stage').classList.contains('is-moving'));p.drag(p.$('.picture'),900,400,80,0,{ms:80,hold:5,type:'mouse'});const x0=p.cam().x;await wait(80);t('runs on after a quick drag',p.cam().x>x0+3);p.pt(p.$('.picture'),'pointerdown',1,900,400);const x1=p.cam().x;await wait(50);t('a finger stops it',p.cam().x===x1);
+ // default view and zoom
+ p=await open(RUS,false);await p.click('[data-action=zoom-in]');p.drag(p.$('.picture'),900,400,50,20);const c=p.cam();await p.click(M('settings'));await p.click('.menu [data-action=set-default-view]');await p.click(M('settings'));await p.click('.menu [data-action=set-default-zoom]');await p.click('[data-action=zoom-in]');await p.click('[data-action=north]');t('default view and zoom',near(p.cam().z,c.z,.001)&&near(p.cam().x,c.x)&&near(p.cam().y,c.y));
+ // sheet with a moved picture
+ p=await open(CPG,true);p.fire(p.$('.picture'),'wheel',{deltaY:-240,deltaMode:0,clientX:200,clientY:200});p.drag(p.$('.picture'),200,300,-300,-900);p.swipe(head(p),-150);p.swipe(head(p),200);t('sheet over a moved picture',p.st().panel==='closed'&&!p.errs.length);
+});
+
+await part('lists',async()=>{
+ for(const ph of [true,false]){const n=ph?'phone ':'wide ';
+  for(const shape of ['point','line','area']){p=await open(AH,ph);await p.click('.control--add');await p.click((ph?'.sheet-menu':'.menu')+' [data-action=start-placing]');await p.click(`[data-shape=${shape}]`);
+   const ox=ph?0:1979-p.L().W;p.fire(p.$('.picture'),'wheel',{deltaY:-200,deltaMode:0,clientX:ox+150,clientY:300});p.drag(p.$('.picture'),ox+200,300,20,10);await wait(60);t(n+shape+' drag places nothing',!p.$('.marker--private'));
+   const want=p.at(150,300);p.tap(p.$('.picture'),ox+150,300);if(shape!=='point'){p.tap(p.$('.picture'),ox+250,340);p.tap(p.$('.picture'),ox+220,420)}
+   const at=p.$('.marker--private').style.getPropertyValue('--at-x');t(n+shape+' under the finger',near(parseFloat(at)/100,want[0],1e-4)&&p.d.querySelectorAll('.marker--private').length===(shape==='point'?1:3));t(n+shape+' drawn',!!p.$('.shape')===(shape!=='point')&&(shape!=='area'||p.$('.shape path').getAttribute('d').endsWith('Z')));
+   await p.click('[data-action=finish-placing]');p.type('#note-title','Cross <b> bed "1"');p.type('#note-text','Dips west');const tag=p.$('#note-tags');tag.value='Rus';tag.focus();p.key('Enter');tag.value='Dune';p.key('Enter');t(n+'tags in the form',p.d.querySelectorAll('#note-tag-list .tag').length===2);p.key('Backspace');t(n+'backspace takes the last',p.d.querySelectorAll('#note-tag-list .tag').length===1);
+   p.type('#note-reference','Test 2026');p.type('#note-link','10.1000/182');await p.click('[data-action=add-reference]');t(n+'reference listed',p.$('#note-reference-list').textContent==='Test 2026'&&p.$('#note-reference').value==='');
+   p.$('[data-form=annotation]').dispatchEvent(new p.w.Event('submit',{bubbles:true,cancelable:true}));
+   t(n+shape+' in the list',p.d.querySelectorAll('.note-row').length===1&&p.$('.note-row strong').textContent==='Cross <b> bed "1"'&&p.st().view==='stop');t(n+shape+' stays',p.$('.picture .marker--note[data-note]').style.getPropertyValue('--at-x')===at&&!p.$('.marker--private'));
+   p.tap(p.$('.picture .marker--note[data-note]'),ox+150,300);if(process.env.DBG)console.log([p.$('.note-card__title').textContent,p.$('.note-card__body p').textContent,p.$('.note-card .note-card__source').href,p.d.querySelectorAll('.note-card .tag').length]);t(n+shape+' opens on tap',p.$('.note-card__title')?.textContent==='Cross <b> bed "1"'&&p.$('.note-card__body p').textContent==='Dips west'&&p.$('.note-card .note-card__source').href==='https://doi.org/10.1000/182'&&p.d.querySelectorAll('.note-card .tag').length===1);
+   if(shape!=='point'){await p.click('[data-action=close-note]');p.tap(p.$('.shape path'),ox+250,340);t(n+shape+' opens on its line',!!p.$('.note-card'))}
+   p.key('h',p.d.body);t(n+'hide markers',!p.$('.marker--note')&&!p.$('.shape')&&!p.$('.note-card'));p.key('h',p.d.body);p.key('l',p.d.body);t(n+'labels',p.$('.marker-label').textContent==='Cross <b> bed "1"');await p.click('[data-toggle-label]');t(n+'one label off',!p.$('.marker-label')&&p.$('.note-row__tool--tag').classList.contains('is-off'));await p.click('[data-toggle-marker]');t(n+'one marker off',!p.$('.marker--note')&&p.$('[data-toggle-marker] use').getAttribute('href')==='#i-eye-off');await p.click('.note-row__main');t(n+'its row shows it again',!!p.$('.marker--note')&&!!p.$('.note-card'));
+   p.type('[data-search=annotations]','rus');t(n+'search by tag',p.d.querySelectorAll('.note-row').length===1);p.type('[data-search=annotations]','zzz');t(n+'search none',!p.$('.note-row'));t(n+shape+' no errors',!p.errs.length)}
+  // cancel, no point
+  p=await open(AH,ph);await p.click('.control--add');await p.click((ph?'.sheet-menu':'.menu')+' [data-action=start-placing]');p.tap(p.$('.picture'),900,300);await p.click('[data-action=cancel-placing]');t(n+'cancel',!p.$('.marker--private'));
+  // comments
+  p=await open(RUS,ph);if(ph)await p.click('.sheet-handle');await p.click('#tab-comments');const send=x=>{p.type('#comment-text',x);p.$('[data-form=comment]').dispatchEvent(new p.w.Event('submit',{bubbles:true,cancelable:true}))};send('  ');t(n+'empty comment is not posted',p.d.querySelectorAll('.comment').length===2);send('First <i>');const C=()=>[...p.d.querySelectorAll('.comment__body p')].map(e=>e.textContent);t(n+'comment posted',C().length===3&&C()[2]==='First <i>'&&p.$('[data-text=comment-count]').textContent==='3'&&p.$('#comment-text').value==='');
+  await p.click('[data-reply="0"]');t(n+'reply names the person',p.$('#comment-text').value==='@Abdullah Alqubalee '&&p.d.activeElement.id==='comment-text');send('@Abdullah Alqubalee yes');t(n+'reply below its comment',C()[1]==='@Abdullah Alqubalee yes');await p.click('[data-reply="1"]');send('again');t(n+'next reply after it',C()[2]==='again'&&C()[3]==='What is this?'&&p.$('[data-text=comment-count]').textContent==='5');
+  await p.click('.switch');t(n+'switch hides comments on annotations',!C().includes('What is this?')&&C().length===4);await p.click('.switch');t(n+'and shows them',C().length===5);await p.click('[data-like-comment="4"]');t(n+'like',p.$('[data-like-comment="4"]').textContent.trim()==='1');
+  // media
+  if(ph)await p.click('.tab-head--comments .view__back');await p.click('#tab-media');const T=()=>[...p.d.querySelectorAll('.media-row strong')].map(e=>e.textContent);const t0=T().join();await p.click('[data-action=sort-media]');t(n+'sort newest',T()[3]==='Weijermars 1999');await p.click('[data-action=sort-media]');t(n+'sort oldest',T()[0]==='Weijermars 1999');await p.click('[data-action=sort-media]');t(n+'sort back',T().join()===t0);
+  await p.click('[data-action=filter-media]');t(n+'images',T().length===3);await p.click('[data-action=filter-media]');t(n+'documents',T().length===1);await p.click('[data-action=filter-media]');t(n+'all',T().length===4);await p.click('.tab-head--media [data-open=add-media]');const up=p.$('#media-file');let pressed=0;up.click=()=>pressed++;await p.click('[data-action=choose-file]');t(n+'Upload asks for files',pressed===1);Object.defineProperty(up,'files',{value:[{name:'log.pdf',type:'application/pdf'},{name:'thin section.jpg',type:'image/jpeg'}],configurable:true});up.dispatchEvent(new p.w.Event('change',{bubbles:true}));t(n+'files listed',T().length===6&&T()[0]==='thin section.jpg'&&p.$('[data-text=media-count]').textContent==='6'&&p.st().tab==='media');
+  await p.click('.media-row__comment');t(n+'comments of a file',p.st().tab==='comments');if(ph)await p.click('.tab-head--comments .view__back');else await p.click('#tab-annotations');
+  // bookmarks
+  const keep=()=>p.$('[data-form=bookmark]').dispatchEvent(new p.w.Event('submit',{bubbles:true,cancelable:true})),boxes=()=>[...p.d.querySelectorAll('#collection-checks input')],S=()=>[...p.d.querySelectorAll('[data-collection]')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).join(),items=()=>[...p.d.querySelectorAll('.collections__item')].map(e=>e.textContent).join(),notes=()=>[...p.d.querySelectorAll('.collections__note')].map(e=>e.textContent).join('|');
+  await p.click(O('bookmarks'));t(n+'the list comes first',p.st().view==='bookmarks'&&S()==='Collection 16,coral1,All bookmarks6'&&!p.$('#collection-list input')&&!items());
+  await p.click('[data-collection="0"]');t(n+'older ones are only counted',notes()==='6 bookmarks in the app, not listed here'&&!items()&&p.d.activeElement===p.$('[data-collection="0"]')&&p.d.activeElement.getAttribute('aria-expanded')==='true');await p.click('[data-collection="0"]');t(n+'folds',!notes());
+  await p.click('.view[data-view=bookmarks] .round--add');t(n+'+ opens the form',p.st().view==='save-bookmark'&&p.$('#bookmark-name').value==='Bookmark 1'&&boxes().length===3&&!boxes().some(b=>b.checked)&&!p.$('.form--bookmark small')&&!p.$('.form--bookmark [data-collection]'));
+  boxes()[0].checked=true;await p.click('[data-action=new-collection]');t(n+'new collection',boxes().length===4&&boxes()[0].checked&&boxes()[2].value==='Collection 2'&&boxes()[2].checked&&boxes()[3].value==='All bookmarks');p.type('#bookmark-name','Not saved');
+  await p.click('.form--bookmark [data-action=close-view]');t(n+'Cancel goes to the list and keeps nothing',p.st().view==='bookmarks'&&p.st().panel==='open'&&S()==='Collection 16,coral1,All bookmarks6');
+  await p.click('.view[data-view=bookmarks] .round--add');t(n+'form is fresh',p.$('#bookmark-name').value==='Bookmark 1'&&boxes().length===3&&!boxes().some(b=>b.checked));p.key('Escape');t(n+'Esc goes to the list',p.st().view==='bookmarks');
+  await p.click('.view[data-view=bookmarks] .round--add');p.type('#bookmark-name','  ');keep();t(n+'needs a name',p.st().view==='save-bookmark');await p.click('[data-action=new-collection]');boxes()[1].checked=true;p.type('#bookmark-name','Ledge <b>');keep();
+  t(n+'Save shows it in the list '+S(),p.st().view==='bookmarks'&&S()==='Collection 16,coral2,Collection 21,All bookmarks7'&&items()==='Ledge <b>'&&notes()==='1 more in the app, not listed here');
+  await p.click('.view[data-view=bookmarks] .round--add');keep();t(n+'no box: All bookmarks',S().endsWith('All bookmarks8')&&items()==='Ledge <b>,Ledge <b>,Bookmark 1');await p.click('.view[data-view=bookmarks] .round--add');t(n+'next number',p.$('#bookmark-name').value==='Bookmark 2');await p.click('.view[data-view=save-bookmark] '+(ph?'.view__back':'.back-link'));t(n+'back goes to the list',p.st().view==='bookmarks');
+  await p.click('[data-collection="2"]');t(n+'a collection of this page has no note',notes().split('|').length===2);
+  await p.click('.view[data-view=bookmarks] '+(ph?'.view__back':'.back-link'));t(n+'list back to the stop',p.st().view==='stop'&&p.d.activeElement===p.$('[data-open=bookmarks]'));await p.click(O('bookmarks'));
+  await p.click('.collections__item');t(n+'bookmark goes to its stop',p.st().view==='stop'&&p.w.location.hash===RUS);
+  p.w.location.hash=AH;await wait(10);if(ph)await p.click('.sheet-handle');await p.click(O('bookmarks'));await p.click('.collections__item');await wait(80);t(n+'from another stop too',p.w.location.hash===RUS&&p.st().view==='stop');t(n+'no errors lists',!p.errs.length);
+  // search
+  p=await open('#/map',ph);await p.click((ph?'.searchbar':'.namebar')+' [data-action=search]');const f=p.$((ph?'.searchbar':'.location-search')+' input');t(n+'search opens',!f.hidden&&(ph||p.d.activeElement===f&&p.st().panel==='open'&&!p.d.querySelectorAll('#location-list li').length));p.type(f,'ahsa');t(n+'list filtered',p.d.querySelectorAll('#location-list li').length===1);t(n+'map keeps its markers',p.d.querySelectorAll('.marker').length>5);p.type(f,'zzz');t(n+'no match says so',p.$('#location-list').textContent==='No locations match.');p.type(f,'ahsa');if(ph)t('sheet shows the result',p.st().panel==='open');p.key('Escape',f);t(n+'Esc ends the search',ph?f.hidden&&p.d.querySelectorAll('#location-list li').length===2:p.st().panel==='closed');
+  await p.click((ph?'.searchbar':'.namebar')+' [data-action=search]');p.type(f,'refer');p.key('Enter',f);await wait(10);t(n+'Enter opens the first',p.w.location.hash===REF);t(n+'search cleared',[...p.d.querySelectorAll('[data-search=locations]')].every(i=>!i.value));
+  t(n+'no errors search',!p.errs.length)}
+ p=await open('#/map',false);p.key('/',p.d.body);t('/ searches',p.st().panel==='open'&&p.d.activeElement===p.$('.location-search input'));
+ p=await open(AHM,false);await p.click('.view[data-view=location] [data-action=search]');p.type('[data-search=stops]','2');t('stops filtered',p.d.querySelectorAll('.stop-row').length===1&&p.$('.stop-row__number').textContent==='2');p.key('Escape',p.$('[data-search=stops]'));t('stops back',p.d.querySelectorAll('.stop-row').length===4&&!p.$('.view[data-view=location] .back-link').hidden);
+ // a row without a text
+ p=await open(RUS,false);await p.click('.note-row:nth-child(2) .note-row__main');t('row without text does not open an empty card',p.$('.note-card__title')?.textContent!=='Dammam Dome view');t('no errors',!p.errs.length);
+});
+await part('lists',async()=>{
+ // the menu of the phone
+ const open1=async(h,b)=>{const p=await open(h,true);await p.click(b+' [data-action=main-menu]');return p},shown=p=>!p.$('#main-menu').hidden;
+ for(const [h,b] of [['#/','.topbar'],['#/library','.topbar'],['#/map','.searchbar'],[REF,'.searchbar']]){p=await open1(h,b);t(h+' menu opens',shown(p)&&p.$(b+' [data-action=main-menu]').getAttribute('aria-expanded')==='true');
+  t(h+' menu order',[...p.d.querySelectorAll('#main-menu > button, #main-menu a, #language-label, [data-language]')].map(e=>e.textContent.trim()).join()==='Abdullah Alqubalee,Home,Locations,Library,Alerts,Messages,Place name language,EN,AR,Both');
+  await p.click(b+' [data-action=main-menu]');t(h+' menu closes',!shown(p));await p.click(b+' [data-action=main-menu]');p.key('Escape');t(h+' Esc',!shown(p));await p.click(b+' [data-action=main-menu]');p.d.body.dispatchEvent(new p.w.MouseEvent('click',{bubbles:true}));t(h+' tap outside',!shown(p));
+  await p.click(b+' [data-action=main-menu]');await p.click('#main-menu [data-nav=library]');await wait(10);t(h+' goes to Library',p.w.location.hash==='#/library'&&!shown(p));t('no errors menu',!p.errs.length)}
+ p=await open1('#/map','.searchbar');await p.click('#main-menu [data-nav=locations]');t('same page closes it',!shown(p));await p.click('.searchbar [data-action=main-menu]');await p.click('[data-language=ar]');t('Arabic names',[...p.d.querySelectorAll('.place')].some(e=>e.textContent==='جدة')&&!p.$('.picture').textContent.includes('Jeddah')&&shown(p));await p.click('[data-language=both]');t('both',[...p.d.querySelectorAll('.place')].some(e=>e.textContent==='Jeddahجدة'));await p.click('[data-language=en]');t('English again',!/[\u0600-\u06ff]/.test(p.$('.picture').textContent));
+ // + and back arrows
+ for(const [h,on] of [['#/map',0],[REF,0],[AH,1]]){p=await open(h,true);const add=p.$('.panel > .control--add');t(h+' + in the panel',p.st().add==='on'&&add.hasAttribute('data-todo')===!on);await p.click(add);t(h+' + '+(on?'opens':'waits'),(p.st().view==='add')===!!on)}
+ p=await open(AH,true);await p.click('.sheet-handle');for(const o of [M('settings'),M('share'),O('stop-info'),O('bookmarks')]){await p.click('.panel '+o);const v=p.st().view;t(v+' one back arrow',p.st().back==='off'&&p.st().add==='off'&&p.d.querySelectorAll(`.view[data-view=${v}] .view__back`).length===1);await p.click(`.view[data-view=${v}] .view__back`);t(v+' back',p.st().view==='stop'&&p.st().back==='on')}
+ for(const x of ['comments','media']){await p.click('#tab-'+x);t(x+' one back arrow',p.st().back==='off'&&p.st().add==='off');await p.click(`.tab-head--${x} .view__back`);t(x+' back',p.st().tab==='annotations'&&p.st().back==='on')}
+ p=await open(AH,false);t('desktop: one bookmark button',p.d.querySelectorAll('[data-open=bookmarks]').length===1&&!p.$('#main-menu [data-open=bookmarks]')&&p.$('.view[data-view=save-bookmark] .back-link').textContent==='Bookmarks');
+ t('times one way',!/\b\d:\d\d [AP]M/.test(p.d.body.textContent.replace(/0\d:/g,'')));t('dates one way',!/\d{1,2} [A-Z][a-z]{2} 20\d\d/.test(p.d.body.innerHTML));
+});
+console.log(only||'all',ok,'passed',bad,'failed');
+if(bad)process.exitCode=1;

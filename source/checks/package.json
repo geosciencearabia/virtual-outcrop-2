@@ -1,0 +1,7 @@
+{
+  "name": "geoscience-arabia-prototype-checks",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test.mjs && node live.mjs && node fixes.mjs" },
+  "dependencies": { "@takumi-rs/core": "2.27.0", "jsdom": "31.3.0" }
+}

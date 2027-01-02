@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<!--
+  Geoscience Arabia: front end design for desktop and phone in one file.
+
+  How the file is laid out
+    1. <style>            design tokens first, then one block per component, then the phone rules
+    2. icon sprite        every icon once, used with <svg class="icon"><use href="#i-name"/></svg>
+    3. pages              top bar, Home, Viewer (map, location and stop), Field Library, footer
+    4. <script>           sample data, state, navigation, panels and menus
+    5. embedded files     fonts and pictures; the long lines at the end of the file
+
+  Screens up to 767 px wide get the phone design, wider ones the desktop design.
+  Outcrops and maps are pictures here: they move and zoom, they do not turn. What is added stays until the page is refreshed.
+  A control marked data-todo is drawn only: the text says what the app has to connect to it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geoscience Arabia</title>
+<style>
+{{styles}}
+</style>
+</head>
+<body>
+
+<!-- Icons -->
+{{sprite}}
+
+<!-- ======================= Top bar ======================= -->
+<header class="topbar">
+  <a class="brand" href="#/">
+    <svg class="brand__logo" aria-hidden="true"><use href="#logo"/></svg>
+    Geoscience Arabia
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#/" data-nav="home">Home</a>
+    <a href="#/map" data-nav="locations">Locations</a>
+    <a href="#/library" data-nav="library">Library</a>
+  </nav>
+  <div class="topbar__tools">
+    <button type="button" class="wide-only" aria-label="Alerts" data-todo="open the alerts"><svg class="icon"><use href="#i-bell"/></svg></button>
+    <button type="button" class="wide-only" aria-label="Messages" data-todo="open the messages"><svg class="icon"><use href="#i-message-square"/></svg></button>
+    <button type="button" class="avatar" aria-label="Account" data-todo="open the account menu"><img src="{{avatar}}" alt=""></button>
+    <button type="button" class="menu-button" data-action="main-menu" aria-haspopup="true" aria-expanded="false" aria-controls="main-menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<!-- ======================= Main menu of the phone ======================= -->
+<div class="main-menu" id="main-menu" hidden>
+  <button type="button" class="main-menu__person" data-todo="open the account"><img src="{{avatar}}" alt=""><span>Abdullah Alqubalee</span></button>
+  <nav aria-label="Menu">
+    <a href="#/" data-nav="home"><svg class="icon"><use href="#i-house"/></svg>Home</a>
+    <a href="#/map" data-nav="locations"><svg class="icon"><use href="#i-map"/></svg>Locations</a>
+    <a href="#/library" data-nav="library"><svg class="icon"><use href="#i-book"/></svg>Library</a>
+  </nav>
+  <button type="button" data-todo="open the alerts"><svg class="icon"><use href="#i-bell"/></svg>Alerts</button>
+  <button type="button" data-todo="open the messages"><svg class="icon"><use href="#i-message-square"/></svg>Messages</button>
+  <div class="main-menu__language" role="group" aria-labelledby="language-label">
+    <span id="language-label"><svg class="icon"><use href="#i-globe"/></svg>Place name language</span>
+    <span class="languages"><button type="button" data-language="en" aria-pressed="true">EN</button><button type="button" data-language="ar" aria-pressed="false">AR</button><button type="button" data-language="both" aria-pressed="false">Both</button></span>
+  </div>
+</div>
+
+<!-- ======================= Home ======================= -->
+<p class="beta" data-page-part="home">BETA Version — Access is currently restricted to authorized reviewers. Need access? Reach out to us at info@geoarabia.com.</p>
+<main class="home" data-page-part="home">
+  <div class="home__picture"></div>
+  <div class="home__text">
+    <p class="home__welcome">Welcome, Abdullah Alqubalee</p>
+    <p class="eyebrow">Digital field geology</p>
+    <h1 tabindex="-1">Read the <mark>outcrop</mark><br>from every angle.</h1>
+    <p class="home__lead">Interactive views anchored to geographic coordinates. Document outcrops, annotate structural features, and publish field records that never lose their spatial context.</p>
+    <div class="home__actions">
+      <a class="pill pill--lime" href="#/map">Explore Locations <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <a class="pill pill--white" href="#/library">Browse library</a>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= Viewer: map, location, stop ======================= -->
+<main class="viewer" data-page-part="viewer">
+  <h1 class="visually-hidden" id="viewer-title" tabindex="-1"></h1>
+
+  <!-- Panel: left side on a wide screen, sheet at the bottom on a phone -->
+  <aside class="panel" aria-labelledby="viewer-title">
+    <button type="button" class="sheet-handle" data-action="toggle-sheet" aria-label="Open or close the sheet"></button>
+    <button type="button" class="control control--add phone-only" data-menu-button="add" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg class="icon"><use href="#i-plus"/></svg></button>
+
+    <!-- Locations. On a wide screen a card on the map, as in the app: its list shows once something is typed. -->
+    <section class="view" data-view="locations">
+      <header class="view__head">
+        <h2 class="view__title">Locations</h2>
+        <button type="button" class="round round--shade wide-only" data-action="close-panel" aria-label="Hide the panel"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+      </header>
+      <div class="location-search wide-only">
+        <label class="search"><span class="visually-hidden">Search locations or regions</span><svg class="icon"><use href="#i-search"/></svg><input class="field" type="search" placeholder="Search locations or regions" data-search="locations"></label>
+        <button type="button" class="location-search__clear" data-action="clear-locations" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <ul class="view__scroll" id="location-list"></ul>
+    </section>
+
+    <!-- One location with its stops -->
+    <section class="view" data-view="location">
+      <header class="view__head view__head--ruled">
+        <div class="view__bar">
+          <a class="back-link" href="#/map" data-search-label="stops"><svg class="icon"><use href="#i-arrow-left"/></svg>All locations</a>
+          <input class="bar-search" type="search" placeholder="Search this location" aria-label="Search this location" data-search="stops" data-search-bar="stops" hidden>
+          <div class="view__buttons">
+            <button type="button" class="round" aria-label="Search this location" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
+            <button type="button" class="round round--shade" data-action="close-panel" aria-label="Hide the panel"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+        </div>
+        <h2 class="view__title" data-text="location-name"></h2>
+        <p class="view__subtitle" data-text="location-region"></p>
+      </header>
+      <div class="view__scroll">
+        <ol class="stops" id="stop-list"></ol>
+      </div>
+    </section>
+
+    <!-- One stop: tiles, then Annotations, Comments and Media -->
+    <section class="view" data-view="stop">
+      <header class="view__head">
+        <div class="view__bar">
+          <a class="back-link" data-link="location"><svg class="icon"><use href="#i-arrow-left"/></svg><span data-text="stop-location"></span></a>
+          <div class="view__buttons">
+            <button type="button" class="round" data-open="stop-info" aria-label="Stop info"><svg class="icon"><use href="#i-info"/></svg></button>
+            <button type="button" class="round round--shade" data-action="close-panel" aria-label="Hide the panel"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+          </div>
+        </div>
+        <h2 class="view__title" data-text="stop-name"></h2>
+        <div class="view__buttons phone-only">
+          <button type="button" class="round" data-open="stop-info" aria-label="Stop info"><svg class="icon"><use href="#i-info"/></svg></button>
+        </div>
+      </header>
+
+      <div class="tiles">
+        <button type="button" class="tile" data-action="like" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg><span>Like <span data-text="like-count"></span></span></button>
+        <button type="button" class="tile" data-open="bookmarks"><svg class="icon"><use href="#i-bookmark"/></svg>Bookmark</button>
+        <button type="button" class="tile" data-menu-button="share" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-share-2"/></svg>Share</button>
+        <button type="button" class="tile" data-menu-button="settings" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Stop content">
+        <button type="button" class="tab" role="tab" id="tab-annotations" aria-controls="panel-annotations" data-tab-button="annotations"><span>Annotations</span></button>
+        <button type="button" class="tab" role="tab" id="tab-comments" aria-controls="panel-comments" data-tab-button="comments"><span>Comments <span data-text="comment-count"></span></span></button>
+        <button type="button" class="tab" role="tab" id="tab-media" aria-controls="panel-media" data-tab-button="media"><span>Media <span data-text="media-count"></span></span></button>
+      </div>
+
+      <!-- Annotations -->
+      <div class="tabpanel" role="tabpanel" id="panel-annotations" aria-labelledby="tab-annotations" data-tab="annotations">
+        <div class="toolbar">
+          <label class="search"><span class="visually-hidden">Search annotations or tags</span><svg class="icon"><use href="#i-search"/></svg><input class="field" type="search" placeholder="Search annotations or tags" data-search="annotations"></label>
+          <button type="button" class="round round--large" data-menu-button="markers" aria-haspopup="menu" aria-expanded="false" aria-label="Markers and labels"><svg class="icon"><use href="#i-eye"/></svg></button>
+        </div>
+        <div class="view__scroll" id="annotation-list"></div>
+      </div>
+
+      <!-- Comments: a panel of its own on a phone -->
+      <div class="tabpanel" role="tabpanel" id="panel-comments" aria-labelledby="tab-comments" data-tab="comments">
+        <header class="tab-head tab-head--comments">
+          <button type="button" class="view__back phone-only" data-tab-button="annotations" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="phone-only">Comments</h2>
+          <div class="tab-head__tools">
+            <svg class="icon" aria-hidden="true"><use href="#i-sticky-note"/></svg>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Annotation comments" data-action="comment-notes"></button>
+            <button type="button" class="round round--outline" aria-label="Comment alerts" data-todo="turn comment alerts on or off"><svg class="icon"><use href="#i-bell"/></svg></button>
+          </div>
+        </header>
+        <div class="comments" id="comment-list"></div>
+        <form class="composer" data-form="comment">
+          <label><span class="visually-hidden">Write a comment</span><input id="comment-text" type="text" placeholder="Write a comment… (@ to mention)" autocomplete="off"><button type="submit">Post</button></label>
+        </form>
+      </div>
+
+      <!-- Media: a panel of its own on a phone -->
+      <div class="tabpanel" role="tabpanel" id="panel-media" aria-labelledby="tab-media" data-tab="media">
+        <header class="tab-head tab-head--media">
+          <button type="button" class="view__back phone-only" data-tab-button="annotations" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="phone-only">Media</h2>
+          <div class="tab-head__tools">
+            <button type="button" class="round round--outline round--add" data-open="add-media" aria-label="Add media"><svg class="icon"><use href="#i-plus"/></svg></button>
+          </div>
+        </header>
+        <div class="toolbar">
+          <label class="search"><span class="visually-hidden">Search media or tags</span><svg class="icon"><use href="#i-search"/></svg><input class="field" type="search" placeholder="Search media or tags" data-search="media"></label>
+          <button type="button" class="square" aria-label="Sort media" data-action="sort-media"><svg class="icon"><use href="#i-arrow-up-down"/></svg></button>
+          <button type="button" class="square" aria-label="Filter media" data-action="filter-media"><svg class="icon"><use href="#i-filter"/></svg></button>
+        </div>
+        <div class="view__scroll" id="media-list"></div>
+      </div>
+    </section>
+
+    <!-- New annotation -->
+    <section class="view" data-view="new-annotation">
+      {{head:New annotation}}
+      <form class="form form--annotation view__scroll" data-form="annotation">
+        <div class="form__body">
+          <label class="field-label" for="note-title">Title <small>(required)</small></label>
+          <input class="field" id="note-title" type="text" required>
+          <label class="field-label" for="note-text">Description <small>(required)</small></label>
+          <textarea class="field" id="note-text" placeholder="What does this show? Type @ to mention someone" required></textarea>
+          <label class="field-label" for="note-tags">Tags</label>
+          <input class="field field--light" id="note-tags" type="text" placeholder="Type and press Enter" enterkeyhint="enter" autocomplete="off">
+          <p class="form__list" id="note-tag-list" hidden></p>
+          <label class="field-label" for="note-reference">References</label>
+          <input class="field" id="note-reference" type="text" placeholder="Vaslet et al. (1991)">
+          <input class="field" id="note-link" type="text" placeholder="DOI or link" aria-label="DOI or link">
+          <button type="button" class="pill pill--wide" data-action="add-reference">Add</button>
+          <div id="note-reference-list"></div>
+        </div>
+        <footer class="form__actions">
+          {{visibility}}
+          <button type="button" class="pill" data-action="discard-annotation">Discard</button>
+          <button type="submit" class="pill pill--lime pill--save" disabled>Save</button>
+        </footer>
+      </form>
+    </section>
+
+    <!-- Add media -->
+    <section class="view" data-view="add-media">
+      {{head:Add media}}
+      <div class="form form--media view__scroll">
+        <div class="capture">
+          <button type="button" class="pill" data-action="take-photo"><svg class="icon"><use href="#i-camera"/></svg>Take photo</button>
+          <button type="button" class="pill" data-todo="record a video"><svg class="icon"><use href="#i-video"/></svg>Record video</button>
+          <button type="button" class="pill" data-todo="record sound"><svg class="icon"><use href="#i-mic"/></svg>Talk</button>
+        </div>
+        <footer class="form__actions">
+          {{visibility}}
+          <button type="button" class="pill pill--lime" data-action="choose-file"><svg class="icon"><use href="#i-arrow-up-from-line"/></svg>Upload</button>
+        </footer>
+        <input type="file" id="media-file" aria-label="Upload" multiple hidden>
+        <input type="file" id="media-photo" aria-label="Take photo" accept="image/*" capture="environment" hidden>
+      </div>
+    </section>
+
+    <!-- Add a version -->
+    <section class="view" data-view="add-version">
+      {{head:Add a version}}
+      <form class="form form--version view__scroll" data-form="version">
+        <div class="form__body">
+          <div class="dropzone" data-todo="take the panorama that is dropped or chosen here">
+            <svg class="icon"><use href="#i-cloud-upload"/></svg>
+            <span>Drop a 360° panorama here, or <u>browse</u></span>
+            <small>Equirectangular JPEG or PNG</small>
+          </div>
+          <label class="field-label" for="version-by">Captured by</label>
+          <input class="field" id="version-by" type="text">
+          <label class="field-label" for="version-date">Capture date</label>
+          <div class="date-field"><input class="field" id="version-date" type="text" placeholder="dd-----yyyy" data-todo="open the date picker"><svg class="icon"><use href="#i-calendar"/></svg></div>
+        </div>
+        <footer class="form__actions">
+          <button type="button" class="pill" data-action="discard-version">Cancel</button>
+          <button type="submit" class="pill" disabled>Upload</button>
+        </footer>
+      </form>
+    </section>
+
+    <!-- Bookmarks: the collections, each opens to its bookmarks -->
+    <section class="view" data-view="bookmarks">
+      {{head:Bookmarks}}
+      <div class="view__scroll collections" id="collection-list"></div>
+    </section>
+
+    <!-- Save a bookmark: + in Bookmarks -->
+    <section class="view" data-view="save-bookmark">
+      {{head:Save a bookmark}}
+      <form class="form form--bookmark view__scroll" data-form="bookmark">
+        <div class="form__body">
+          <input class="field" type="text" id="bookmark-name" value="Bookmark 1" aria-label="Bookmark name">
+          <p class="field-label">Collections</p>
+          <div class="collection-checks" id="collection-checks"></div>
+          <button type="button" class="link-button" data-action="new-collection">+ New collection</button>
+        </div>
+        <footer class="form__actions">
+          <button type="button" class="pill" data-action="close-view">Cancel</button>
+          <button type="submit" class="pill pill--lime">Save</button>
+        </footer>
+      </form>
+    </section>
+
+    <!-- Stop info -->
+    <section class="view" data-view="stop-info">
+      {{head:Stop info}}
+      <div class="view__scroll">
+        <dl class="facts" id="stop-facts"></dl>
+        <h3 class="versions-title">Versions</h3>
+        <ul class="versions" id="stop-versions"></ul>
+      </div>
+    </section>
+
+    <!-- Phone sheets with the same lists as the desktop menus; the script fills them -->
+    <section class="view" data-view="settings"><header class="view__head view__head--back">{{back}}<h2 class="view__title">Settings</h2></header><div class="sheet-menu" data-menu-items="settings"></div></section>
+    <section class="view" data-view="share"><header class="view__head view__head--back">{{back}}<h2 class="view__title">Share</h2></header><div class="sheet-menu" data-menu-items="share"></div></section>
+    <section class="view" data-view="add"><header class="view__head view__head--bare"><h2 class="visually-hidden">Add</h2></header><div class="sheet-menu" data-menu-items="add"></div></section>
+    <section class="view" data-view="markers"><header class="view__head view__head--bare"><h2 class="visually-hidden">Markers and labels</h2></header><div class="sheet-menu" data-menu-items="markers"></div></section>
+
+    <!-- Desktop menus of the panel -->
+    <div class="menu" role="menu" aria-label="Share" data-menu="share" data-menu-items="share" hidden></div>
+    <div class="menu" role="menu" aria-label="Settings" data-menu="settings" data-menu-items="settings" hidden></div>
+    <div class="menu" role="menu" aria-label="Markers and labels" data-menu="markers" data-menu-items="markers" hidden></div>
+  </aside>
+
+  <!-- Picture of the map or the outcrop with everything that lies on it -->
+  <div class="stage">
+    <div class="scene">
+      <div class="picture" role="img"></div>
+
+      <!-- Phone: bar at the top of the map -->
+      <div class="searchbar phone-only">
+        <a class="on-map searchbar__logo" href="#/" aria-label="Geoscience Arabia, home"><svg aria-hidden="true"><use href="#logo"/></svg></a>
+        <a class="on-location" href="#/map" aria-label="All locations"><svg class="icon"><use href="#i-arrow-left"/></svg></a>
+        <span class="searchbar__label" data-text="searchbar" data-search-label="locations"></span>
+        <input class="bar-search searchbar__label" type="search" placeholder="Search locations or regions" aria-label="Search locations or regions" data-search="locations" data-search-bar="locations" hidden>
+        <button type="button" class="on-map searchbar__search" aria-label="Search locations" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
+        <button type="button" data-action="main-menu" aria-haspopup="true" aria-expanded="false" aria-controls="main-menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+      <button type="button" class="control stage-back phone-only" data-action="back" aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+
+      <!-- Desktop: name of the closed panel -->
+      <div class="namebar">
+        <button type="button" class="namebar__open" data-action="open-panel"><svg class="icon"><use href="#i-panel-list"/></svg><span data-text="namebar"></span></button>
+        <button type="button" class="namebar__search" aria-label="Search locations" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
+      </div>
+
+      <!-- Point, line or area is being placed -->
+      <div class="placing" role="group" aria-label="Place an annotation" hidden>
+        <div class="placing__bar">
+          <button type="button" data-shape="point" aria-pressed="true"><svg class="icon icon--pin"><use href="#i-map-pin"/></svg><span>Point</span></button>
+          <button type="button" data-shape="line" aria-pressed="false"><svg class="icon"><use href="#i-line"/></svg><span>Line</span></button>
+          <button type="button" data-shape="area" aria-pressed="false"><svg class="icon"><use href="#i-pentagon"/></svg><span>Area</span></button>
+          <hr>
+          <button type="button" class="placing__cancel" data-action="cancel-placing"><svg class="icon phone-only"><use href="#i-x"/></svg><span>Cancel</span></button>
+          <button type="button" class="placing__done" data-action="finish-placing"><svg class="icon phone-only"><use href="#i-check"/></svg><span>Done</span></button>
+        </div>
+        <p class="placing__hint">Tap the panorama to place a point</p>
+      </div>
+
+      <div class="map-scale only-map"></div>
+      <p class="map-credit only-map">Leaflet | Esri, Maxar, Earthstar Geographics</p>
+
+      <div class="controls">
+        <button type="button" class="control control--add wide-only" data-menu-button="add" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button type="button" class="control control--fullscreen" data-action="fullscreen" aria-label="Full screen"><svg class="icon"><use href="#i-maximize"/></svg></button>
+        <div class="control-group">
+          <button type="button" class="control" aria-label="Zoom in" data-action="zoom-in"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button type="button" class="control" aria-label="Zoom out" data-action="zoom-out"><svg class="icon"><use href="#i-minus"/></svg></button>
+        </div>
+        <button type="button" class="control control--locate only-map" aria-label="My location" data-todo="go to my location"><svg class="icon"><use href="#i-locate-fixed"/></svg></button>
+        <button type="button" class="control control--info only-map wide-only" data-action="shortcuts" aria-expanded="false" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-info"/></svg></button>
+        <button type="button" class="control control--globe only-map wide-only" aria-label="Place name language" data-todo="open the languages of the place names: EN, AR, Both"><svg class="icon"><use href="#i-globe"/></svg></button>
+        <button type="button" class="control compass only-stop" aria-label="Face north" data-action="north"><svg><use href="#compass"/></svg></button>
+      </div>
+      <div class="menu" role="menu" aria-label="Add" data-menu="add" data-menu-items="add" hidden></div>
+
+      <section class="shortcuts" aria-label="Keyboard shortcuts" hidden>
+        <h2>Keyboard shortcuts</h2>
+        <ul>
+          <li>Zoom in and out <span><kbd>+</kbd> <kbd>−</kbd></span></li>
+          <li>Show or hide the panel <kbd>O</kbd></li>
+          <li>Search locations <kbd>/</kbd></li>
+          <li>Search for a place <kbd>G</kbd></li>
+          <li>Place name language <kbd>L</kbd></li>
+          <li>Full screen <kbd>F</kbd></li>
+          <li>Hide the panel <kbd>Esc</kbd></li>
+        </ul>
+      </section>
+
+      <div class="info-line only-stop"><ul id="picture-facts"></ul><ul id="view-facts"></ul></div>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= Field Library ======================= -->
+<main class="library" data-page-part="library">
+  <div class="library__inner">
+    <p class="eyebrow">Field records</p>
+    <div class="library__top">
+      <h1 tabindex="-1">Field Library</h1>
+      <label class="search"><span class="visually-hidden">Search by name, location or description</span><svg class="icon"><use href="#i-search"/></svg><input class="field" type="search" placeholder="Search by name, location or description" id="library-search"></label>
+    </div>
+    <div class="filters">
+      <div class="filters__types" role="group" aria-label="Type">
+        <span class="filters__title">Type</span>
+        <label class="check"><input type="checkbox" value="location"><svg class="icon icon--pin"><use href="#i-map-pin"/></svg>Location</label>
+        <label class="check"><input type="checkbox" value="annotation"><svg class="icon"><use href="#i-sticky-note"/></svg>Annotation</label>
+        <label class="check"><input type="checkbox" value="media"><svg class="icon"><use href="#i-image"/></svg>Media</label>
+        <label class="check"><input type="checkbox" value="tags"><svg class="icon"><use href="#i-tag"/></svg>Tags</label>
+        <label class="check"><input type="checkbox" value="comments"><svg class="icon"><use href="#i-message-square-text"/></svg>Comments</label>
+      </div>
+      <div class="filters__dates" role="group" aria-label="Date">
+        <span class="filters__title">Date</span>
+        <button type="button" class="date-chip" data-date="any">Any time<svg class="icon"><use href="#i-check"/></svg></button>
+        <button type="button" class="date-chip" data-date="this-year">This year<svg class="icon"><use href="#i-check"/></svg></button>
+        <button type="button" class="date-chip" data-date="since-last-year">Since last year<svg class="icon"><use href="#i-check"/></svg></button>
+        <span class="date-chip" data-date="year">Select year<svg class="icon"><use href="#i-check"/></svg><select id="library-year" aria-label="Select year"></select></span>
+        <button type="button" class="square" id="library-sort" aria-label="Sort by date"><svg class="icon"><use href="#i-arrow-up-down"/></svg></button>
+      </div>
+    </div>
+    <div class="records" id="record-list"></div>
+    <p class="visually-hidden" id="record-count" role="status"></p>
+  </div>
+</main>
+
+<!-- ======================= Footer: Home and Field Library ======================= -->
+<footer class="footer" data-page-part="home library">
+  <span>© 2026 Geoscience Arabia. All rights reserved.</span>
+  <span class="footer__links"><a role="link" tabindex="0" data-todo="open the feedback form">Feedback</a><a role="link" tabindex="0" data-todo="open the terms">Terms</a><span>Powered by GeoPano v1.0</span></span>
+</footer>
+
+<script>
+{{script}}
+</script>
+
+<!-- Embedded files. IBM Plex is licensed under the SIL Open Font License 1.1, the Lucide icons under the ISC licence, the Phosphor link icon under MIT. -->
+<script>
+{{embedded}}
+</script>
+</body>
+</html>

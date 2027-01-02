@@ -40,7 +40,7 @@
   --color-ink-note: #4a4e47;        /* back links, icons beside text */
   --color-ink-muted: #5c5f58;       /* second lines, tabs not chosen */
   --color-placeholder: #6b6f66;
-  --color-placeholder-light: #898b89;
+  --color-placeholder-light: #717371;
   --color-beta-ink: #7a4b00;
 
   /* colour: lines */
@@ -57,7 +57,8 @@
   --color-like: #e5484d;
   --color-off: #888985;             /* button that cannot be used yet */
   --color-off-ink: #e3f7a2;
-  --color-thumb: #8a7556;           /* media thumbnail */
+  --color-quiet: #71726e;           /* button text in the background: Add on References */
+  --color-thumb: #877253;           /* media thumbnail */
   --color-compass-ring: #a83a2c;
 
   /* type */
@@ -403,7 +404,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .bar-search::placeholder { color: var(--color-placeholder); opacity: 1; font-weight: 400; }
 .bar-search::-webkit-search-cancel-button { display: none; }
 .namebar__search { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: auto; margin-right: -8px; }
-.viewer:not([data-page="map"])[data-panel="open"] .namebar { display: none; }
+.viewer[data-panel="open"] .namebar { display: none; }
 .viewer:not([data-page="map"]) .namebar__search { display: none; }
 .phone-only { display: none !important; }
 .main-menu { display: none; }
@@ -420,6 +421,9 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   border: solid var(--color-ink); border-width: 0 1.6px 1.6px;
 }
 .viewer[data-page="location"] .map-scale { left: 16px; }
+
+/* Who made the satellite picture, in the words of the app */
+.map-credit { position: absolute; right: 0; bottom: 0; height: 16px; padding: 0 6px; background: rgba(253, 252, 248, .86); color: var(--color-ink-soft); font-size: 11px; line-height: 16px; white-space: nowrap; pointer-events: none; }
 
 /* Facts about the picture, one line at the bottom edge */
 .info-line {
@@ -520,9 +524,10 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 }
 .note-card--short { padding-bottom: 0; }
 .note-card--short .note-card__head { border-bottom: 0; }
-.note-card__head { display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 2px 15px 0; border-bottom: 1px solid var(--color-line); }
-.note-card__title { display: flex; align-items: center; gap: 8px; font-size: 16.3px; font-weight: 700; line-height: 22px; }
-.note-card__title .icon { --icon: 15.5px; }
+.note-card__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 66px; padding: 10px 15px 8px; border-bottom: 1px solid var(--color-line); }
+.note-card__title { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; font-size: 16.3px; font-weight: 700; line-height: 22px; }
+.note-card__head > div { min-width: 0; }
+.note-card__title .icon { --icon: 15.5px; margin-top: 3.2px; }
 .note-card .byline { margin-top: 2px; font-size: 12.5px; line-height: 17px; }
 .note-card .round { width: 33px; height: 33px; }
 .note-card__body { padding: 13px 16px 0; font-size: var(--text-md); line-height: 22.6px; }
@@ -558,6 +563,26 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .view__buttons { display: flex; flex: none; gap: 7px; }
 .view__title { padding-top: 13px; font-size: var(--text-title); font-weight: 700; letter-spacing: var(--tracking-title); line-height: 30px; }
 .view__subtitle { padding-top: 4px; color: var(--color-ink-muted); font-size: 14px; line-height: 20px; }
+
+/* Locations on a wide screen: a card on the map, in the place of the bar that opens it */
+@media (min-width: 768px) {
+  .viewer[data-page="map"] .panel { position: absolute; left: 19px; top: 15px; width: 341px; max-height: calc(100% - 30px); border: 1px solid var(--color-line); border-radius: var(--radius-card); box-shadow: var(--shadow-control); overflow: hidden; }
+  .view[data-view="locations"] .view__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 0 18px; }
+  .view[data-view="locations"] .view__title { padding: 0; }
+  .location-search { position: relative; flex: none; padding: 12px 14px 14px 18px; }
+  .location-search .field { padding-right: 42px; }
+  .location-search__clear { position: absolute; right: 18px; top: 16px; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: var(--color-ink-muted); }
+  .location-search__clear .icon { --icon: 16px; }
+  #location-list:not(:empty) { padding: 8px 0; border-top: 1px solid var(--color-line); }
+  .location-row { display: flex; align-items: center; height: 60px; padding: 0 18px; }
+  .location-row > span:nth-child(2) { flex: 1; min-width: 0; }
+  .location-row .dot { margin-right: 12px; }
+  .location-row strong { display: block; font-weight: 600; line-height: 20px; }
+  .location-row span span { display: block; color: var(--color-ink-muted); font-size: 14px; line-height: 19px; }
+  .location-row .icon { --icon: 18px; color: var(--color-ink-muted); }
+  .location-row:hover { background: var(--color-tile); }
+}
+.location-empty { padding: 30px var(--panel-pad); color: var(--color-ink-muted); text-align: center; }
 
 /* Location: list of its stops */
 .view[data-view="location"] .view__head { padding-bottom: 15.5px; }
@@ -605,10 +630,10 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 
 /* Annotation rows */
 .notes { padding: 14px var(--panel-pad) 12px; }
-.note-row { display: flex; align-items: center; width: 100%; height: 57px; margin-bottom: 4.2px; padding: 0 0 0 12px; border-radius: 13px; }
+.note-row { display: flex; align-items: center; width: 100%; min-height: 57px; margin-bottom: 4.2px; padding: 0 0 0 12px; border-radius: 13px; }
 .note-row.is-selected { background: var(--color-lime-row); }
 .note-row > .icon { --icon: 15px; margin-right: 11px; fill: var(--color-lime); }
-.note-row__main { display: flex; flex-direction: column; justify-content: center; align-self: stretch; flex: 1; padding-top: 3px; min-width: 0; text-align: left; line-height: 21px; }
+.note-row__main { display: flex; flex-direction: column; justify-content: center; align-self: stretch; flex: 1; padding: 7px 0 4px; min-width: 0; overflow-wrap: anywhere; text-align: left; line-height: 21px; }
 .note-row__main strong { font-size: 15.2px; font-weight: 600; letter-spacing: -.008em; }
 .note-row__main .byline { font-size: 12.7px; }
 .note-row__tool { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 40px; }
@@ -659,7 +684,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .form--annotation .field-label { margin: 13px 0 5px; }
 .form--annotation .field-label:first-child { margin-top: 13px; }
 .form--annotation .field + .field { margin-top: 10px; }
-.form--annotation .pill--wide { width: 100%; margin: 10px 0 17.5px; border-color: var(--color-line); color: var(--color-off); background: none; }
+.form--annotation .pill--wide { width: 100%; margin: 10px 0 17.5px; border-color: var(--color-line); color: var(--color-quiet); background: none; }
 .form--annotation .form__actions { padding: 19px var(--panel-pad); gap: 7px; }
 .form--annotation .form__actions .pill { padding: 0 18px; font-size: 13.6px; }
 .form--annotation .form__actions .pill--save { padding: 0 19px; }
@@ -722,7 +747,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 /* ==========================================================================
    8. Field Library
    ========================================================================== */
-.library { flex: 1; min-height: 0; overflow-y: auto; }
+.library { position: relative; flex: 1; min-height: 0; overflow-y: auto; }
 .library__inner { max-width: 1328px; margin: 0 auto; padding: 37px 24px 24px; }
 .library .eyebrow { gap: 14px; font-size: 12.1px; line-height: 16px; }
 .library .eyebrow::before { width: 36px; }
@@ -747,6 +772,8 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .date-chip:focus-within { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 .filters .square { margin-left: 2px; }
 .records { margin-top: 15px; border: 1px solid var(--color-line); border-radius: 20px; background: var(--color-surface); overflow: hidden; }
+.records__empty { padding: 56px 22px; color: var(--color-ink-muted); font-size: 16px; text-align: center; }
+.records__empty button { color: var(--color-green); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .record { display: flex; align-items: center; gap: 10px; min-height: 92.8px; padding: 0 22px; }
 .record__name { flex: 257 1 0; }
 .record__region { flex: 327 1 0; }
@@ -764,6 +791,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 .record__map { height: 34px; border: 1px solid var(--color-field-line); border-radius: var(--radius-pill); background: var(--color-lime); font-size: 12.2px; font-weight: 600; line-height: 32px; text-align: center; }
 .record__more { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid var(--color-field-line); border-radius: 50%; }
 .record__more .icon { --icon: 16px; }
+.record__more:disabled .icon { opacity: .3; }       /* its stops were never seen */
 .record__more[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .record-item .stop-row { height: 60px; padding: 0 22px 0 44px; border-top: 1px solid #eeece5; }
 .record-item .stop-row .view-button { margin-left: 10px; }
@@ -900,6 +928,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
   /* White with a dark edge like the place names; its lower end is level with My location */
   .map-scale, .viewer[data-page="location"] .map-scale { left: 14px; bottom: 40px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font-size: 12px; line-height: 16px; text-shadow: 0 0 1px rgb(28, 22, 16), 0 0 2px rgb(28, 22, 16), 0 0 3px rgb(28, 22, 16), 0 1px 3px rgba(28, 22, 16, .8); pointer-events: none; }
   .map-scale::after { height: 6.7px; margin-top: 3.5px; border-color: #fff; border-width: 0 2px 2px; filter: drop-shadow(0 0 .8px rgb(28, 22, 16)) drop-shadow(0 0 .8px rgb(28, 22, 16)) drop-shadow(0 0 1px rgb(28, 22, 16)); }
+  .map-credit { bottom: 24px; height: 12px; padding: 0 4px; font-size: 10px; line-height: 11px; }      /* 24 px of the picture lie under the sheet; the strip stays clear of the place names */
   .marker { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; }
   .viewer[data-page="location"] .marker { width: 18.4px; height: 18.4px; margin: -9.2px 0 0 -9.2px; }
   .place { position: absolute; left: var(--at-x); top: var(--at-y); color: #fff; font-size: 11.9px; font-weight: 500; line-height: 16px; margin-top: -8px; white-space: nowrap; text-shadow: 0 0 3px rgba(28, 22, 16, .95), 0 1px 3px rgba(28, 22, 16, .7); }
@@ -1200,9 +1229,16 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
     <button type="button" class="sheet-handle" data-action="toggle-sheet" aria-label="Open or close the sheet"></button>
     <button type="button" class="control control--add phone-only" data-menu-button="add" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg class="icon"><use href="#i-plus"/></svg></button>
 
-    <!-- Locations: phone only. The desktop list was not part of the approved images. -->
+    <!-- Locations. On a wide screen a card on the map, as in the app: its list shows once something is typed. -->
     <section class="view" data-view="locations">
-      <header class="view__head"><h2 class="view__title">Locations</h2></header>
+      <header class="view__head">
+        <h2 class="view__title">Locations</h2>
+        <button type="button" class="round round--shade wide-only" data-action="close-panel" aria-label="Hide the panel"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+      </header>
+      <div class="location-search wide-only">
+        <label class="search"><span class="visually-hidden">Search locations or regions</span><svg class="icon"><use href="#i-search"/></svg><input class="field" type="search" placeholder="Search locations or regions" data-search="locations"></label>
+        <button type="button" class="location-search__clear" data-action="clear-locations" aria-label="Clear search" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
       <ul class="view__scroll" id="location-list"></ul>
     </section>
 
@@ -1325,7 +1361,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
         </div>
         <footer class="form__actions">
           <div class="visibility" role="group" aria-label="Who can see it" aria-disabled="true"><span class="is-on">Private</span><span>Public</span></div>
-          <button type="button" class="pill" data-action="close-view">Discard</button>
+          <button type="button" class="pill" data-action="discard-annotation">Discard</button>
           <button type="submit" class="pill pill--lime pill--save" disabled>Save</button>
         </footer>
       </form>
@@ -1379,7 +1415,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
           <div class="date-field"><input class="field" id="version-date" type="text" placeholder="dd-----yyyy" data-todo="open the date picker"><svg class="icon"><use href="#i-calendar"/></svg></div>
         </div>
         <footer class="form__actions">
-          <button type="button" class="pill" data-action="close-view">Cancel</button>
+          <button type="button" class="pill" data-action="discard-version">Cancel</button>
           <button type="submit" class="pill" disabled>Upload</button>
         </footer>
       </form>
@@ -1462,7 +1498,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
         <a class="on-map searchbar__logo" href="#/" aria-label="Geoscience Arabia, home"><svg aria-hidden="true"><use href="#logo"/></svg></a>
         <a class="on-location" href="#/map" aria-label="All locations"><svg class="icon"><use href="#i-arrow-left"/></svg></a>
         <span class="searchbar__label" data-text="searchbar" data-search-label="locations"></span>
-        <input class="bar-search searchbar__label" type="search" placeholder="Search locations" aria-label="Search locations" data-search="locations" data-search-bar="locations" hidden>
+        <input class="bar-search searchbar__label" type="search" placeholder="Search locations or regions" aria-label="Search locations or regions" data-search="locations" data-search-bar="locations" hidden>
         <button type="button" class="on-map searchbar__search" aria-label="Search locations" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
         <button type="button" data-action="main-menu" aria-haspopup="true" aria-expanded="false" aria-controls="main-menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
@@ -1470,8 +1506,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
 
       <!-- Desktop: name of the closed panel -->
       <div class="namebar">
-        <button type="button" class="namebar__open" data-action="open-panel" data-search-label="locations"><svg class="icon"><use href="#i-panel-list"/></svg><span data-text="namebar"></span></button>
-        <input class="bar-search" type="search" placeholder="Search locations" aria-label="Search locations" data-search="locations" data-search-bar="locations" hidden>
+        <button type="button" class="namebar__open" data-action="open-panel"><svg class="icon"><use href="#i-panel-list"/></svg><span data-text="namebar"></span></button>
         <button type="button" class="namebar__search" aria-label="Search locations" data-action="search"><svg class="icon"><use href="#i-search"/></svg></button>
       </div>
 
@@ -1489,6 +1524,7 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
       </div>
 
       <div class="map-scale only-map"></div>
+      <p class="map-credit only-map">Leaflet | Esri, Maxar, Earthstar Geographics</p>
 
       <div class="controls">
         <button type="button" class="control control--add wide-only" data-menu-button="add" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg class="icon"><use href="#i-plus"/></svg></button>
@@ -1567,25 +1603,25 @@ html:has(.viewer-page), .viewer-page { overscroll-behavior: none; }
    ========================================================================== */
 const ADMIN = "System Admin";
 const AUTHOR = "Abdullah Alqubalee";
-const TODAY = new Date(2026, 11, 29);          // date of the sample data; the app uses the real date
 
 // Marker positions are shares of the picture's width and height.
 // "wide" belongs to the desktop picture, "tall" to the phone picture.
+// "record" is the record of the Field Library at that point: its known place matches the point's latitude and longitude.
 const MAP = {
   label: "Satellite map of Arabia with the locations",
   scale: { wide: ["200 km", 0.0527], tall: ["500 km", 0.3140] },
   markers: {
     wide: [
-      { x: .39070, y: .36721 }, { x: .54183, y: .37274 }, { x: .51314, y: .44315 }, { x: .33508, y: .46449 },
-      { x: .61673, y: .48824 }, { x: .47631, y: .57967 }, { x: .62510, y: .62025 },
-      { x: .71645, y: .38660, private: true }, { x: .69939, y: .39112, private: true },
+      { x: .39070, y: .36721, record: "dadan-alula" }, { x: .54183, y: .37274, record: "antra-rock" }, { x: .51314, y: .44315 }, { x: .33508, y: .46449, record: "daedalus-reef" },
+      { x: .61673, y: .48824, record: "qiddiya-descent" }, { x: .47631, y: .57967, record: "wabah-crater" }, { x: .62510, y: .62025, record: "umm-jabal-lake" },
+      { x: .71645, y: .38660, private: true, record: "kfupm-jabal", to: "#/map/reference-location", name: "Reference location" }, { x: .69939, y: .39112, private: true },
       { x: .70000, y: .43170, private: true, to: "#/map/al-ahsa-saudi-arabia", name: "Al Ahsa, Saudi Arabia" },
       { x: .70299, y: .43481, private: true, to: "#/map/al-ahsa-saudi-arabia", name: "Al Ahsa, Saudi Arabia" },
     ],
     tall: [
-      { x: .12286, y: .37216 }, { x: .48397, y: .37779 }, { x: .41667, y: .43547 }, { x: .66346, y: .47206 },
-      { x: .32692, y: .54593 }, { x: .68376, y: .57899 }, { x: .27350, y: .93231 }, { x: -.00427, y: .45166 },
-      { x: .90278, y: .38905, private: true, to: "#/map/reference-location", name: "Reference location" },
+      { x: .12286, y: .37216, record: "dadan-alula" }, { x: .48397, y: .37779, record: "antra-rock" }, { x: .41667, y: .43547 }, { x: .66346, y: .47206, record: "qiddiya-descent" },
+      { x: .32692, y: .54593, record: "wabah-crater" }, { x: .68376, y: .57899, record: "umm-jabal-lake" }, { x: .27350, y: .93231 }, { x: -.00427, y: .45166, record: "daedalus-reef" },
+      { x: .90278, y: .38905, private: true, record: "kfupm-jabal", to: "#/map/reference-location", name: "Reference location" },
     ],
   },
   places: {                                    // name, place, Arabic name; the phone map has its names on top; the wide map has them in the picture
@@ -1614,8 +1650,7 @@ const LOCATIONS = {
 };
 
 const VERSIONS = ["2026-12", "2026-12 (2)", "2026-12 (3)", "2026-12 (4)", "2026-12 (5)", "2026-12 (6)", "2026-12 (7)", "2026-12 (8)"];
-// Sample values: version, image size and creator were seen on CPG Bridge only.
-const SAMPLE_FACTS = { version: "2026-12 (8)", size: "7680 × 3840", creator: ADMIN, versions: VERSIONS };
+// Stop info holds only what was seen in the app for that stop. A value that is missing here shows as a dash.
 // Collections of bookmarks. "saved" holds what is added in this page; the older bookmarks were never seen.
 const COLLECTIONS = [["Collection 1", 6], ["coral", 1], ["All bookmarks", 6]].map(([name, count]) => ({ name, count, saved: [] }));
 const RUS_TAGS = [["GeoArabia", "source"], ["Dhahran"], ["Rus"]];
@@ -1624,19 +1659,19 @@ const STOPS = {
   "al-ahsa-saudi-arabia": {
     name: "Al Ahsa, Saudi Arabia", location: "Al Ahsa, Saudi Arabia", back: "#/map/al-ahsa-saudi-arabia",
     picture: "al-ahsa", tall: true, label: "Sandstone cliffs at Al Ahsa",
-    facts: { ...SAMPLE_FACTS, imported: "Dec 29, 2026" }, view: ["Yaw 32.1°", "Pitch 13.4°", "FOV 100.0°"], compass: 0,
+    facts: { creator: ADMIN }, view: ["Yaw 32.1°", "Pitch 13.4°", "FOV 100.0°"], compass: 0,
     likes: 0, liked: false, annotations: [], comments: [], media: [],
   },
   "cpg-bridge": {
     name: "CPG Bridge", location: "Reference location", back: "#/map/reference-location",
     picture: "cpg-bridge", tall: true, label: "Building entrance and walkway at CPG Bridge",
-    facts: { ...SAMPLE_FACTS, imported: "Dec 26, 2026" }, view: [], compass: 0,
+    facts: { creator: ADMIN, imported: "Dec 26, 2026", version: "2026-12 (8)", size: "7680 × 3840", versions: VERSIONS }, view: [], compass: 0,
     likes: 0, liked: false, annotations: [], comments: [], media: [],
   },
   "rus-formation": {
-    name: "Rus Formation", location: "KFUPM Jabal", back: "#/map",
+    name: "Rus Formation", location: "KFUPM Jabal", back: "#/map/kfupm-jabal",
     picture: "rus-formation", label: "Outcrop of the Rus Formation at KFUPM Jabal",
-    facts: { ...SAMPLE_FACTS, imported: "Dec 26, 2026" }, view: ["Yaw 169.6°", "Pitch -4.4°", "FOV 100.0°"], compass: 170,
+    facts: {}, view: ["Yaw 169.6°", "Pitch -4.4°", "FOV 100.0°"], compass: 170,
     likes: 2, liked: true, measure: "1 m",
     openNote: "Middle Rus Formation",
     points: [{ x: .51760, y: .48964, note: "Middle Rus Formation" }, { x: .89160, y: .64478 }],
@@ -1671,7 +1706,8 @@ const RECORDS = [
   { name: "Antra Rock", region: "Saudi Arabia", description: "Antarah Ibn Shaddad Rock", date: "Nov 29, 2026, 03:08 PM" },
   { name: "Wabah Crater", region: "Saudi Arabia", description: "Wabah Crater", date: "Nov 28, 2026, 04:58 PM" },
   { name: "Nabkha", region: "Saudi Arabia", description: "Nabkha", date: "Nov 29, 2026, 03:08 PM" },
-].map((record) => ({ type: "location", ...record }));
+].map((record) => ({ slug: record.name.toLowerCase().replace(/[^a-z]+/g, "-"), ...record }));
+const placeOf = (slug, size) => MAP.markers[size].find((m) => m.record === slug);
 
 // Lists that open as a menu on a wide screen and as a sheet on a phone.
 const MENUS = {
@@ -1715,6 +1751,7 @@ const state = {
   markersHidden: false,
   labelsShown: false,
   search: null,            // locations or stops, while their search is open
+  focus: null,             // record of the Field Library that the map opens at
 };
 const library = { text: "", types: new Set(), date: "any", year: null, sort: null };
 let opener = null;         // control that gets the focus back
@@ -1740,19 +1777,24 @@ const timeText = (date = new Date()) => date.toLocaleTimeString("en-US", { hour:
 const FORM_VIEWS = ["new-annotation", "add-media", "add-version", "save-bookmark"];
 let language = "en";                           // of the place names on the phone map: en, ar or both
 let replyTo = null;                            // comment that is being answered
-const draft = { tags: [], references: [] };    // tags and references of the new annotation
+// What is typed and not saved yet. Each stop keeps its own until Save or Discard.
+const DRAFT_FIELDS = { annotation: ["note-title", "note-text", "note-tags", "note-reference", "note-link"], version: ["version-by", "version-date"], comment: ["comment-text"] };
+const drafts = {};
+const draftOf = (stop) => drafts[stop] ??= { tags: [], references: [], placed: null, shape: "point", fields: {}, replyTo: null };
+let draft = draftOf(null);                     // of the stop that is open
 const mediaList = { sort: null, kind: null };
 
 /* ==========================================================================
    3. Navigation: the addresses follow those of the app
    ========================================================================== */
 function readAddress() {
+  keepDraft();
   const [section = "", first, second] = location.hash.replace(/^#\//, "").split("/");
-  Object.assign(state, { menu: null, placing: false, placed: null, note: null, markersHidden: false, labelsShown: false, search: null, tab: "annotations" });
+  Object.assign(state, { menu: null, placing: false, placed: null, note: null, markersHidden: false, labelsShown: false, search: null, focus: null, tab: "annotations" });
   Object.assign(mediaList, { sort: null, kind: null });
   replyTo = null;
   if (section === "map" && LOCATIONS[first]) Object.assign(state, { page: "location", id: first, view: "location", panel: "open" });
-  else if (section === "map") Object.assign(state, { page: "map", id: null, view: "locations", panel: isPhone() ? "peek" : "closed" });
+  else if (section === "map") Object.assign(state, { page: "map", id: null, view: "locations", panel: isPhone() ? "peek" : "closed", focus: placeOf(first, "wide") ? first : null });
   else if (section === "stop" && STOPS[second]) {
     Object.assign(state, { page: "stop", id: second, view: "stop", panel: isPhone() ? "closed" : "open" });
     if (!isPhone()) state.note = STOPS[second].openNote || null;
@@ -1761,6 +1803,42 @@ function readAddress() {
   $(".shortcuts").hidden = true;
   toggleMainMenu(false);
   $$("[data-search]").forEach((input) => { input.value = ""; });
+  openDraft();
+  renderPage();
+}
+
+// Puts the typed text away for the stop that is left, and back for the one that opens
+function keepDraft() {
+  Object.values(DRAFT_FIELDS).flat().forEach((id) => { draft.fields[id] = $(`#${id}`).value; });
+  draft.replyTo = replyTo;
+}
+function openDraft() {
+  draft = draftOf(state.page === "stop" ? state.id : null);
+  Object.values(DRAFT_FIELDS).flat().forEach((id) => { $(`#${id}`).value = draft.fields[id] || ""; });
+  replyTo = draft.replyTo;
+  renderDraft();
+  checkAnnotation();
+}
+function clearDraft(form) {
+  DRAFT_FIELDS[form].forEach((id) => { $(`#${id}`).value = ""; });
+  if (form !== "annotation") return;
+  Object.assign(draft, { tags: [], references: [], placed: null, shape: "point" });
+  renderDraft();
+  checkAnnotation();
+}
+
+// The window got narrower or wider, or the phone was turned: the other design shows what was open
+function changeLayout() {
+  if (!["map", "location", "stop"].includes(state.page)) return;
+  toggleMainMenu(false);
+  $(".shortcuts").hidden = true;
+  if (state.page === "stop") {
+    if (["settings", "share", "add", "markers"].includes(state.view)) state.view = "stop";   // a sheet here, a menu there
+    Object.assign(state, { menu: null, panel: !isPhone() || state.view !== "stop" || state.tab !== "annotations" ? "open" : "closed" });
+  } else {
+    Object.assign(state, { menu: null, search: null, panel: state.page === "location" ? "open" : isPhone() ? "peek" : "closed" });
+    $$("[data-search]").forEach((input) => { input.value = ""; });
+  }
   renderPage();
 }
 
@@ -1799,7 +1877,7 @@ function setPicture(name, label, content, tall = false) {
 }
 const marker = (m) => m.to
   ? `<a class="marker marker--private" href="${m.to}" aria-label="${escape(m.name)}" style="${position(m)}"></a>`
-  : `<span class="marker${m.private ? " marker--private" : ""}" style="${position(m)}"></span>`;
+  : `<span class="marker${m.private ? " marker--private" : ""}"${m.record ? ` role="img" aria-label="${escape(RECORDS.find((r) => r.slug === m.record).name)}"` : ""} style="${position(m)}"></span>`;
 
 // The scale follows the zoom: the bar gets the round number that keeps its length readable
 const roundUp = (n) => { const ten = 10 ** Math.floor(Math.log10(n)); return ten * [1, 2, 5, 10].find((step) => step * ten >= n * .9999); };
@@ -1825,14 +1903,15 @@ function renderMap() {
       return `<span class="place place--${kind}" style="${position({ x, y })}">${shown}</span>`;
     })).join("")
     : "";
-  // While searching, the map keeps the markers whose location matches
+  // As in the app: the search changes the list, the map keeps its markers
   const query = searchText("locations");
   const found = Object.entries(LOCATIONS).filter(([, place]) => matches(query, place.name, place.region));
-  const shown = MAP.markers[size].filter((m) => !query || found.some(([id]) => m.to === `#/map/${id}`));
-  setPicture("map", MAP.label, places + shown.map(marker).join(""));
+  setPicture("map", MAP.label, places + MAP.markers[size].map(marker).join(""));
   setScale(MAP.scale[size]);
-  $("#location-list").innerHTML = found.map(([id, place]) => `
-    <li><a class="location-row" href="#/map/${id}"><span class="dot"></span><span><strong>${escape(place.name)}</strong><span>${escape(place.region)}</span></span></a></li>`).join("");
+  $(".location-search__clear").hidden = !query;
+  const rows = isPhone() || query ? found : [];   // the card of the wide screen is empty until something is typed
+  $("#location-list").innerHTML = query && !found.length ? `<li class="location-empty">No locations match.</li>` : rows.map(([id, place]) => `
+    <li><a class="location-row" href="#/map/${id}"><span class="dot"></span><span><strong>${escape(place.name)}</strong><span>${escape(place.region)}</span></span>${icon("chevron-right", "wide-only")}</a></li>`).join("");
   setText("namebar", "Locations");
   setText("searchbar", "Locations");
   $("#viewer-title").textContent = "Locations";
@@ -1869,10 +1948,12 @@ function renderStop() {
   setText("media-count", stop.media.length);
   $("#viewer-title").textContent = stop.name;
   $('[data-link="location"]').href = stop.back;
-  $("#picture-facts").innerHTML = [`Imported ${stop.facts.imported}`, `Version ${stop.facts.version}`, `Image size ${stop.facts.size}`, `Creator ${stop.facts.creator}`].map((t, i) => `<li${i > 1 ? ' class="is-extra"' : ""}>${escape(t)}</li>`).join("");
+  const { creator, imported, version, size, versions = [] } = stop.facts;
+  $("#picture-facts").innerHTML = [["Imported", imported], ["Version", version], ["Image size", size], ["Creator", creator]].map(([k, v], i) => v ? `<li${i > 1 ? ' class="is-extra"' : ""}>${k} ${escape(v)}</li>` : "").join("");
   $("#view-facts").innerHTML = stop.view.map((t) => `<li>${escape(t)}</li>`).join("");
-  $("#stop-facts").innerHTML = [["Creator", stop.facts.creator], ["Imported", stop.facts.imported], ["Version", stop.facts.version], ["Image size", stop.facts.size]].map(([k, v]) => `<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join("");
-  $("#stop-versions").innerHTML = stop.facts.versions.map((v) => v === stop.facts.version ? `<li class="is-default"><b>${escape(v)}</b> <span>(default)</span></li>` : `<li>${escape(v)}</li>`).join("");
+  $("#stop-facts").innerHTML = [["Creator", creator], ["Imported", imported], ["Version", version], ["Image size", size]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v ? escape(v) : "–"}</dd></div>`).join("");
+  $(".versions-title").hidden = versions.length === 0;
+  $("#stop-versions").innerHTML = versions.map((v) => v === version ? `<li class="is-default"><b>${escape(v)}</b> <span>(default)</span></li>` : `<li>${escape(v)}</li>`).join("");
   $(".compass svg").style.transform = stop.compass ? `rotate(${stop.compass}deg)` : "";
   renderScene();
   renderCollections();
@@ -1970,7 +2051,8 @@ function renderAnnotations() {
     : `<ul class="notes">${rows.map((a) => `
       <li class="note-row${keyOf(a) === state.note ? " is-selected" : ""}">
         ${icon("sticky-note")}
-        <button type="button" class="note-row__main" data-note="${escape(keyOf(a))}"><strong>${escape(a.title)}</strong>${byline(a)}</button>
+        ${a.text || a.path ? `<button type="button" class="note-row__main" data-note="${escape(keyOf(a))}"><strong>${escape(a.title)}</strong>${byline(a)}</button>`
+    : `<div class="note-row__main" data-todo="open this annotation"><strong>${escape(a.title)}</strong>${byline(a)}</div>`}
         <button type="button" class="note-row__tool note-row__tool--tag${a.label === false ? " is-off" : ""}" aria-label="Label of ${escape(a.title)}" aria-pressed="${a.label ?? state.labelsShown}" data-toggle-label="${escape(keyOf(a))}">${icon("tag-ring")}</button>
         <button type="button" class="note-row__tool" aria-label="Marker of ${escape(a.title)}" aria-pressed="${!a.hidden}" data-toggle-marker="${escape(keyOf(a))}">${icon(a.hidden ? "eye-off" : "eye")}</button>
       </li>`).join("")}</ul>`;
@@ -2011,7 +2093,7 @@ function renderMedia() {
   $("#media-list").innerHTML = media.length === 0
     ? `<div class="empty-block"><p class="empty">No media at this stop yet.</p><button type="button" class="pill pill--lime" data-open="add-media">${icon("plus")}Add media</button></div>`
     : `<ul class="media">${rows.map((m) => `
-      <li class="media-row">
+      <li class="media-row" data-todo="open this image or document">
         <span class="media-row__thumb">${icon(m.kind === "Image" ? "image" : "file-text")}${m.kind}</span>
         <div class="media-row__text"><strong>${escape(m.title)}</strong><p class="byline">by ${AUTHOR} · ${escape(m.date)}</p><p class="media-row__tags">${tags(m.tags)}</p></div>
         <button type="button" class="media-row__comment" aria-label="Comments on ${escape(m.title)}" data-tab-button="comments">${icon("message-square-text")}</button>
@@ -2079,8 +2161,6 @@ function renderViewer() {
   $(".sheet-handle").setAttribute("aria-expanded", panel === "open");
   [["hide-markers", state.markersHidden], ["show-labels", state.labelsShown]].forEach(([name, on]) =>
     $$(`[data-action="${name}"]`).forEach((node) => node.setAttribute(node.closest(".menu") ? "aria-checked" : "aria-pressed", on)));
-  // On a wide screen the map has no panel: its list of locations was never seen
-  $(".panel").hidden = page === "map" && !isPhone();
   $(".placing").hidden = !placing;
   $(".placing__hint").hidden = state.shape !== "point";
   $$("[data-search-bar]").forEach((node) => { node.hidden = node.dataset.searchBar !== state.search; });
@@ -2169,7 +2249,7 @@ const zoomStep = (factor) => { const rest = resting(); glideTo(zoomed(factor, re
 
 // The view a picture opens with, and to which north returns
 function startCamera() {
-  const start = state.page === "stop" && currentStop().start;
+  const start = state.page === "stop" ? currentStop().start : state.focus && { ...placeOf(state.focus, isPhone() ? "tall" : "wide"), zoom: 2 };
   if (!start) return { zoom: 1, x: 0, y: 0 };
   const rest = resting();
   const zoom = start.zoom || 1;
@@ -2448,7 +2528,6 @@ function focusView() {
 
 function openView(view, from) {
   if (state.view === "stop" && !state.placing) opener = from || document.activeElement;
-  if (view === "new-annotation") { Object.assign(draft, { tags: [], references: [] }); renderDraft(); }
   if (["bookmarks", "save-bookmark"].includes(view)) startBookmark();
   update({ view, panel: "open", menu: null });
   focusView();
@@ -2456,8 +2535,6 @@ function openView(view, from) {
 
 function closeView(panel = state.panel) {
   if (state.view === "save-bookmark") return openView("bookmarks");   // the form belongs to the list
-  $$("form:not([data-form=comment])", viewer).forEach((form) => form.reset());
-  checkAnnotation();
   update({ view: "stop", placed: null, menu: null, panel });
   if (state.page === "stop") renderScene();
   returnFocus();
@@ -2496,12 +2573,20 @@ function toggleMainMenu(open = $("#main-menu").hidden) {
 const actions = {
   "main-menu"() { toggleMainMenu(); },
   "close-panel"() { if (isPhone()) return lowerSheet(); update({ panel: "closed", menu: null }); $(".namebar__open").focus(); },
-  "open-panel"() { if (state.page !== "map") { update({ panel: "open" }); $("#viewer-title").focus(); } },
+  "open-panel"() { update({ panel: "open" }); $("#viewer-title").focus(); },
+  "clear-locations"() {
+    const field = $('.location-search [data-search="locations"]');
+    field.value = "";
+    renderMap();
+    field.focus();
+  },
   "toggle-sheet"() {
     if (ignoreHandle) return;
     if (state.panel === "open") lowerSheet(); else raiseSheet();
   },
   "close-view"() { closeView(); },
+  "discard-annotation"() { clearDraft("annotation"); closeView(); },
+  "discard-version"() { clearDraft("version"); closeView(); },
   back() { if (state.view !== "stop") closeView(); else location.hash = currentStop().back; },
   like() {
     const stop = currentStop();
@@ -2511,15 +2596,22 @@ const actions = {
   },
   "close-note"() { state.note = null; renderScene(); renderAnnotations(); $("#viewer-title").focus(); },
   "start-placing"() {
-    update({ view: "stop", tab: "annotations", menu: null, placing: true, shape: "point", placed: null });
-    $('[data-shape="point"]').focus();
+    update({ view: "stop", tab: "annotations", menu: null, placing: true, shape: draft.shape, placed: draft.placed });
+    if (draft.placed) renderScene();
+    $(`[data-shape="${state.shape}"]`).focus();
   },
   "cancel-placing"() {
+    Object.assign(draft, { placed: null, shape: "point" });
     update({ placing: false, placed: null, panel: isPhone() ? "closed" : state.panel });
     renderScene();
     addButton().focus();
   },
-  "finish-placing"() { opener = addButton(); update({ placing: false }); openView("new-annotation", opener); },
+  "finish-placing"() {
+    if (!state.placed) { $(".placing__hint").hidden = false; return; }   // an annotation needs its place on the picture
+    opener = addButton();
+    update({ placing: false });
+    openView("new-annotation", opener);
+  },
   "hide-markers"() {
     state.markersHidden = !state.markersHidden;
     renderScene();
@@ -2544,7 +2636,10 @@ const actions = {
   },
   "set-default-zoom"() { currentStop().start = { ...currentStop().start, zoom: camera.zoom }; afterMenu(); },
   screenshot() { savePicture(); afterMenu(); },
-  search() { toggleSearch(state.page === "location" ? "stops" : "locations"); },
+  search() {
+    if (state.page === "map" && !isPhone()) { update({ panel: "open" }); $('.location-search [data-search="locations"]').focus(); return; }
+    toggleSearch(state.page === "location" ? "stops" : "locations");
+  },
   "comment-notes"() {
     const node = $(".switch");
     node.setAttribute("aria-checked", node.getAttribute("aria-checked") !== "true");
@@ -2624,6 +2719,7 @@ function saveAnnotation() {
     ...(state.placed ? { path: state.placed, shape: state.placed.length > 1 ? state.shape : "point" } : {}),
   });
   $('[data-search="annotations"]').value = "";
+  clearDraft("annotation");
   closeView(isPhone() ? "closed" : "open");
   renderAnnotations();
   reveal(annotations.at(-1).path?.[0]);
@@ -2706,27 +2802,55 @@ function checkAnnotation() {
 /* ==========================================================================
    8. Field Library
    ========================================================================== */
+// What each type of the filter finds in a record
+function textsOf(record) {
+  const stops = (record.stops || []).map((s) => STOPS[s.to.split("/").pop()]);
+  const all = (key) => stops.flatMap((s) => s[key]);
+  return {
+    location: [record.name, record.region, record.description],
+    annotation: all("annotations").flatMap((a) => [a.title, a.text || ""]),
+    media: all("media").map((m) => m.title),
+    tags: [...all("annotations"), ...all("media")].flatMap((item) => (item.tags || []).map((name) => [name].flat()[0])),
+    comments: all("comments").map((c) => c.text),
+  };
+}
+
+function clearLibrary(what) {
+  if (what === "search") { library.text = ""; $("#library-search").value = ""; }
+  else {
+    library.types.clear();
+    $$(".filters__types input").forEach((box) => { box.checked = false; });
+    Object.assign(library, { date: "any", year: null });
+    $("#library-year").value = "";
+  }
+  renderLibrary();
+  $("#library-search").focus();
+}
+
 function renderLibrary() {
   const year = (record) => new Date(record.date).getFullYear();
-  const thisYear = TODAY.getFullYear();
+  const thisYear = new Date().getFullYear();
   const inDate = {
     any: () => true,
     "this-year": (r) => year(r) === thisYear,
     "since-last-year": (r) => year(r) >= thisYear - 1,
     year: (r) => year(r) === library.year,
   }[library.date];
-  const rows = RECORDS.filter((r) => matches(library.text, r.name, r.region, r.description)
-    && (library.types.size === 0 || library.types.has(r.type)) && inDate(r));
+  // As in the app: the types say what the search looks in, without a search they change nothing
+  const query = library.text.trim();
+  const found = (r) => !query || Object.entries(textsOf(r)).some(([type, texts]) => (library.types.size === 0 ? type === "location" : library.types.has(type)) && matches(query, ...texts));
+  const rows = RECORDS.filter((r) => found(r) && inDate(r));
   if (library.sort) rows.sort((a, b) => (new Date(a.date) - new Date(b.date)) * (library.sort === "oldest" ? 1 : -1));
-  $("#record-list").innerHTML = rows.map((r) => `
+  const empty = query ? ["Nothing matches this search.", "Clear search", "search"] : ["No locations match these filters.", "Clear filters", "filters"];
+  $("#record-list").innerHTML = !rows.length ? `<p class="records__empty">${empty[0]} <button type="button" data-clear-library="${empty[2]}">${empty[1]}</button></p>` : rows.map((r) => `
     <article class="record-item">
       <div class="record">
         <h2 class="record__name">${icon("map-pin", "icon--pin")}${escape(r.name)}</h2>
         <p class="record__region">${escape(r.region)}</p>
         <p class="record__description">${escape(r.description)}</p>
         <p class="record__date">${icon("calendar-plain")}${escape(r.date)}</p>
-        <a class="record__map" href="#/map" aria-label="Show ${escape(r.name)} on the map">Map</a>
-        <button type="button" class="record__more" aria-expanded="false" aria-label="More about ${escape(r.name)}" ${r.stops ? 'data-action-record="more"' : 'data-todo="show the content of this record"'}>${icon("chevron-down")}</button>
+        <a class="record__map" href="#/map${placeOf(r.slug, "wide") ? `/${r.slug}` : ""}" aria-label="Show ${escape(r.name)} on the map">Map</a>
+        <button type="button" class="record__more" aria-expanded="false" aria-label="More about ${escape(r.name)}" ${r.stops ? 'data-action-record="more"' : 'data-todo="show the stops of this record" disabled'}>${icon("chevron-down")}</button>
       </div>
       ${r.stops ? `<ul hidden>${r.stops.map((s) => stopRow(s)).join("")}</ul>` : ""}
     </article>`).join("");
@@ -2790,6 +2914,7 @@ document.addEventListener("click", (event) => {
   if ((node = hit("[data-shape]"))) {
     const corners = node.dataset.shape !== "point" && state.shape !== "point";   // a line can become an area
     update({ shape: node.dataset.shape, placed: corners ? state.placed : null });
+    Object.assign(draft, { placed: state.placed, shape: state.shape });
     return renderScene();
   }
   if ((node = hit("[data-like-comment]"))) {
@@ -2798,6 +2923,7 @@ document.addEventListener("click", (event) => {
     comment.likes += comment.liked ? 1 : -1;
     return renderComments();
   }
+  if ((node = hit("[data-clear-library]"))) return clearLibrary(node.dataset.clearLibrary);
   if ((node = hit("[data-action-record]"))) {
     const list = node.closest(".record-item").querySelector("ul");
     list.hidden = !list.hidden;
@@ -2814,6 +2940,7 @@ function placePoint(event) {
   const box = $(".picture").getBoundingClientRect();
   const point = { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
   state.placed = state.shape === "point" ? [point] : [...(state.placed || []), point];
+  Object.assign(draft, { placed: state.placed, shape: state.shape });
   renderScene();
 }
 
@@ -2888,10 +3015,10 @@ document.addEventListener("keydown", (event) => {
   // The letters written in the app's own menus and shortcut list
   const letter = key.toLowerCase();
   if (letter === "f") return actions.fullscreen();
-  if (letter === "o" && state.page !== "map") return actions[state.panel === "open" ? "close-panel" : "open-panel"]();
+  if (letter === "o" && !(state.page === "map" && isPhone())) return actions[state.panel === "open" ? "close-panel" : "open-panel"]();
   if (key === "+" || key === "=") return actions["zoom-in"]();
   if (key === "-") return actions["zoom-out"]();
-  if (key === "/" && state.page === "map") { event.preventDefault(); if (!state.search) toggleSearch("locations"); return; }
+  if (key === "/" && state.page === "map") { event.preventDefault(); if (!state.search) actions.search(); return; }
   if (state.page !== "stop" || state.placing) return;
   if (letter === "l") actions["show-labels"]();
   if (letter === "p") actions.screenshot();
@@ -2913,7 +3040,7 @@ function onEscape() {
   if (!$(".shortcuts").hidden) return actions.shortcuts();
   if (state.page === "stop" && state.view !== "stop") return closeView();
   if (state.note) return actions["close-note"]();
-  if (state.page !== "map" && state.panel === "open") actions["close-panel"]();
+  if (state.panel === "open" && !(state.page === "map" && isPhone())) actions["close-panel"]();
 }
 
 /* ==========================================================================
@@ -2931,7 +3058,7 @@ window.addEventListener("hashchange", () => {
   $$("h1").find((title) => !title.closest("[hidden]")).focus({ preventScroll: true });
   window.scrollTo(0, 0);
 });
-window.matchMedia("(max-width: 767.98px)").addEventListener("change", readAddress);
+window.matchMedia("(max-width: 767.98px)").addEventListener("change", changeLayout);
 readAddress();
 </script>
 

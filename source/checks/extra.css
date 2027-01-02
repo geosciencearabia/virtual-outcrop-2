@@ -1,0 +1,8 @@
+.as-field{display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.as-field[data-tag=textarea]{align-items:flex-start;white-space:normal}
+.as-placeholder{color:var(--color-placeholder)}
+.search .as-placeholder,.composer .as-placeholder,.field--light .as-placeholder{color:var(--color-placeholder-light)}
+.library .search .as-placeholder{color:var(--color-placeholder)}
+@media (max-width:767.98px){.tabpanel[data-tab="annotations"] .search .as-placeholder{color:var(--color-ink-muted)}}
+.as-check{flex:none;width:18px;height:18px;border:1.2px solid #767676;border-radius:2.5px;background:#fff}
+.as-caret::after{content:"";display:inline-block;width:1.2px;height:20px;background:var(--color-ink);vertical-align:middle}
