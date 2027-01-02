@@ -254,6 +254,7 @@ function renderPage() {
     else link.removeAttribute("aria-current");
   });
   freeSheet();
+  $(".note-card")?.remove();
   if (state.page === "map") renderMap();
   if (state.page === "location") renderLocation();
   if (state.page === "stop") renderStop();

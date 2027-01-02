@@ -84,6 +84,21 @@ await part('credit',async()=>{
  for(const ph of [false,true]){const p=await open('#/map',ph);t('credit as in the app',txt(p,'.map-credit')==='Leaflet | Esri, Maxar, Earthstar Geographics'&&p.$('.map-credit').matches('.only-map'))}
 });
 
+// An open annotation card goes when its stop is left, by any way
+await part('open card',async()=>{
+ const card=p=>p.$('.note-card'),hash=p=>p.w.location.hash;
+ const ways=ph=>[['back arrow',p=>p.click(ph?'.stage-back':'.view[data-view=stop] .back-link'),'#/map/reference-location'],['browser back',p=>p.w.history.back(),'#/library'],
+  ...['home','locations','library'].map(n=>[(ph?'phone menu ':'top menu ')+n,async p=>{if(ph){await p.click('.stage-back');await wait(15);await p.click('.searchbar [data-action=main-menu]')}await p.click((ph?'#main-menu':'.topbar')+` [data-nav=${n}]`)},n==='home'?'#/':n==='library'?'#/library':'#/map'])];
+ for(const ph of [false,true])for(const [name,leave,to] of ways(ph)){const n=(ph?'phone ':'desk ')+name;
+  const p=await open('#/library',ph);await go(p,RUS);await p.click('.marker--note[data-note], .picture [data-note]');t(n+': card is open',!!card(p));
+  await leave(p);await wait(40);t(n+': leaves '+hash(p),hash(p)!==RUS&&(name==='back arrow'||hash(p)===to));t(n+': no card',!card(p));
+  for(const h of ['#/map','#/map/al-ahsa-saudi-arabia','#/map/reference-location',AH]){await go(p,h);t(n+': no card on '+h,!card(p))}
+  await go(p,RUS);t(n+': on return as at the start',!!card(p)===!ph);if(!ph)await p.click('.note-card [data-action=close-note]');t(n+': closed',!card(p));await p.click('.picture [data-note]');t(n+': opens again',!!card(p));await p.click('.note-card [data-action=close-note]');t(n+': its X closes it',!card(p));t('no errors',!p.errs.length)}
+ // what is typed stays, with a card open too
+ for(const ph of [false,true]){const p=await open(RUS,ph);await place(p,ph);await p.click('.picture');await p.click('.placing__done');p.type('#note-title','Kept title');p.type('#note-text','Kept text');await p.click('.view[data-view=new-annotation] '+(ph?'.view__back':'.back-link'));
+  await p.click('.picture [data-note]');t('card beside the typed text',!!card(p));await go(p,'#/map');t('card gone',!card(p));await go(p,RUS);await place(p,ph);t('point kept',!!p.$('.picture .marker--private'));await p.click('.placing__done');t('typed text kept',p.$('#note-title').value==='Kept title'&&p.$('#note-text').value==='Kept text'&&!p.$('.pill--save').disabled)}
+});
+
 // Every control on every screen does something, is switched off, or says in data-todo what the app has to connect
 await part('controls',async()=>{
  const todo=new Map(),acts='[href],[data-action],[data-open],[data-menu-button],[data-tab-button],[data-note],[data-shape],[data-language],[data-date],[data-reply],[data-like-comment],[data-collection],[data-bookmark],[data-toggle-label],[data-toggle-marker],[data-action-record],[data-clear-library],[type=submit],:disabled,#library-sort';
