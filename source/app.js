@@ -260,6 +260,7 @@ function renderPage() {
   if (state.page === "stop") renderStop();
   if (state.page === "library") renderLibrary();
   if (part === "viewer") { renderViewer(); setCamera(startCamera()); }
+  if (state.page === "stop") renderNote();   // its place depends on the camera
 }
 
 /* ==========================================================================

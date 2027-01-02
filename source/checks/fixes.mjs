@@ -99,6 +99,23 @@ await part('open card',async()=>{
   await p.click('.picture [data-note]');t('card beside the typed text',!!card(p));await go(p,'#/map');t('card gone',!card(p));await go(p,RUS);await place(p,ph);t('point kept',!!p.$('.picture .marker--private'));await p.click('.placing__done');t('typed text kept',p.$('#note-title').value==='Kept title'&&p.$('#note-text').value==='Kept text'&&!p.$('.pill--save').disabled)}
 });
 
+// The card and all on the picture stand where they would on a fresh page, however the page before was moved or zoomed
+await part('card place',async()=>{
+ const inPage=p=>p.$('.picture').innerHTML+'|'+(p.$('.note-card')?.getAttribute('style')||'no card'),wheel=p=>p.fire(p.$('.picture'),'wheel',{deltaY:-240,deltaMode:0,clientX:900,clientY:400});
+ const fits=p=>{const s=p.$('.note-card').style,c=p.cam();return +s.getPropertyValue('--open-zoom')===c.z&&parseFloat(s.getPropertyValue('--open-x'))===c.x&&parseFloat(s.getPropertyValue('--open-y'))===c.y};
+ const fresh={};for(const ph of [false,true])for(const h of [RUS,AH,CPG]){const p=await sized(h,ph);fresh[h+ph]=inPage(p)}
+ t('the card of Rus Formation is open at the start',!fresh[RUS+false].endsWith('no card')&&fresh[RUS+true].endsWith('no card'));
+ // back arrow to the map, which opens zoomed at KFUPM Jabal, then the browser's back
+ let p=await sized(RUS,false);await p.click('.view[data-view=stop] .back-link');await wait(30);t('the map is zoomed',p.cam().z===2);p.w.history.back();await wait(40);
+ t('back at the stop',p.w.location.hash===RUS&&p.cam().z===1);t('card fits after the back arrow and back',fits(p)&&inPage(p)===fresh[RUS+false]);
+ for(const ph of [false,true])for(const h of ['#/map','#/map/al-ahsa-saudi-arabia','#/map/reference-location',AH,CPG])for(const to of [RUS,AH,CPG]){if(h===to)continue;
+  p=await sized(h,ph);wheel(p);wheel(p);const z=p.cam().z;await go(p,to);t(`${ph?'phone':'desk'} ${h} at ${z.toFixed(1)}, then ${to}`,z>1.5&&p.cam().z===1&&inPage(p)===fresh[to+ph]);t('no errors',!p.errs.length)}
+ // a stop with a default view of its own
+ p=await sized(RUS,false);wheel(p);await p.click('[data-menu-button=settings]');p.$('.menu[data-menu=settings] [data-action=set-default-zoom]').click();await go(p,'#/map');await go(p,RUS);t('card fits a zoomed default view',p.cam().z>1.3&&fits(p));
+ // a window that becomes narrow or wide
+ p=await sized(RUS,false);wheel(p);p.turn(false);await wait(10);t('card fits after a change of the window',!p.$('.note-card')||fits(p));
+});
+
 // Every control on every screen does something, is switched off, or says in data-todo what the app has to connect
 await part('controls',async()=>{
  const todo=new Map(),acts='[href],[data-action],[data-open],[data-menu-button],[data-tab-button],[data-note],[data-shape],[data-language],[data-date],[data-reply],[data-like-comment],[data-collection],[data-bookmark],[data-toggle-label],[data-toggle-marker],[data-action-record],[data-clear-library],[type=submit],:disabled,#library-sort';
